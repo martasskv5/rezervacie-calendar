@@ -32,7 +32,7 @@ export class DataService {
         return samples;
     }
 
-    getData(): RezervacieData[] {
+    getData(userName: string): RezervacieData[] {
         return this.rezervacie;
     }
 
