@@ -1,11 +1,12 @@
 import { Component, signal, inject, input, OnInit, ElementRef } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
 import { DataService } from './data.service';
 import { RezervacieData } from './Models/RezervacieData';
 
+import { NbCalendarModule, NbLayoutModule } from '@nebular/theme';
+
 @Component({
     selector: 'rezervacie-calendar-root, [data-calendar-root]',
-    imports: [RouterOutlet],
+    imports: [NbLayoutModule, NbCalendarModule],
     templateUrl: './app.html',
     styleUrl: './app.scss'
 })
