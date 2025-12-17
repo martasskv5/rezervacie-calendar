@@ -37,5 +37,5 @@ export class App implements OnInit {
         return this.dataService.getData(this.resolvedUserName());
     }
 
-    constructor() { }
+    constructor() { console.log(this.rezervacieData()) }
 }
