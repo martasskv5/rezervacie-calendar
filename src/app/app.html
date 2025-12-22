@@ -10,8 +10,9 @@
             - Calendar Range: https://akveo.github.io/nebular/docs/components/calendar-range/overview#nbcalendarrangecomponent
           -->
         <nb-calendar
+            [dayCellComponent]="customDayCellComponent"
             [min]="today"
-            [date]="currentMonth"
+            [(date)]="currentMonth"
             [visibleDate]="currentMonth"
             [showNavigation]="showNavigation"
             [boundingMonth]="boundingMonth"
@@ -19,7 +20,8 @@
             [firstDayOfWeek]="1"
         ></nb-calendar>
         <nb-calendar
-            [date]="nextMonth"
+            [dayCellComponent]="customDayCellComponent"
+            [(date)]="nextMonth"
             [visibleDate]="nextMonth"
             [showNavigation]="showNavigation"
             [boundingMonth]="boundingMonth"
@@ -27,7 +29,8 @@
             [firstDayOfWeek]="1"
         ></nb-calendar>
         <nb-calendar
-            [date]="monthAfterNext"
+            [dayCellComponent]="customDayCellComponent"
+            [(date)]="monthAfterNext"
             [visibleDate]="monthAfterNext"
             [showNavigation]="showNavigation"
             [boundingMonth]="boundingMonth"

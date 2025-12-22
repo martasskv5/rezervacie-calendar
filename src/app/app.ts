@@ -2,12 +2,13 @@ import { Component, signal, inject, input, OnInit, AfterViewInit, ElementRef, Re
 import { DataService } from './data.service';
 import { RezervacieData } from './Models/RezervacieData';
 import { Range } from './Models/Calendar';
+import { CalendarDayCellComponent } from './calendar-day-cell/calendar-day-cell.component';
 
 import { NbCalendarModule, NbLayoutModule, NbTooltipModule, NbOverlayModule } from '@nebular/theme';
 
 @Component({
     selector: 'rezervacie-calendar-root, [data-calendar-root]',
-    imports: [NbLayoutModule, NbCalendarModule, NbTooltipModule, NbOverlayModule],
+    imports: [NbLayoutModule, NbCalendarModule, NbTooltipModule, NbOverlayModule, CalendarDayCellComponent],
     templateUrl: './app.html',
     styleUrl: './app.scss'
 })
@@ -16,6 +17,7 @@ export class App implements OnInit, AfterViewInit {
     protected readonly dataService = inject(DataService);
     private readonly elementRef = inject(ElementRef);
     private renderer: Renderer2 = inject(Renderer2);
+    protected customDayCellComponent = CalendarDayCellComponent;
 
     protected readonly userName = input<string>('');
     protected resolvedUserName = signal<string>('');
