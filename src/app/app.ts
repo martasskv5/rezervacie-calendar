@@ -1,13 +1,13 @@
-import { Component, signal, inject, input, OnInit, AfterViewInit, ElementRef } from '@angular/core';
+import { Component, signal, inject, input, OnInit, AfterViewInit, ElementRef, Renderer2 } from '@angular/core';
 import { DataService } from './data.service';
 import { RezervacieData } from './Models/RezervacieData';
 import { Range } from './Models/Calendar';
 
-import { NbCalendarModule, NbLayoutModule } from '@nebular/theme';
+import { NbCalendarModule, NbLayoutModule, NbTooltipModule, NbOverlayModule } from '@nebular/theme';
 
 @Component({
     selector: 'rezervacie-calendar-root, [data-calendar-root]',
-    imports: [NbLayoutModule, NbCalendarModule],
+    imports: [NbLayoutModule, NbCalendarModule, NbTooltipModule, NbOverlayModule],
     templateUrl: './app.html',
     styleUrl: './app.scss'
 })
@@ -15,9 +15,11 @@ export class App implements OnInit, AfterViewInit {
     protected readonly title = signal('rezervacie-calendar');
     protected readonly dataService = inject(DataService);
     private readonly elementRef = inject(ElementRef);
+    private renderer: Renderer2 = inject(Renderer2);
 
     protected readonly userName = input<string>('');
     protected resolvedUserName = signal<string>('');
+    protected totalSpaces = signal<number>(0);
     today = new Date();
     showNavigation = false;
     boundingMonth = false;
@@ -36,6 +38,7 @@ export class App implements OnInit, AfterViewInit {
         }
 
         this.resolvedUserName.set(resolvedName);
+        this.totalSpaces.set(this.dataService.getTotalSpace(resolvedName));
         this.today.setHours(0, 0, 0, 0);
     }
 
@@ -54,15 +57,17 @@ export class App implements OnInit, AfterViewInit {
                 });
 
                 const ranges = this.rezervacieData();
+                console.log(ranges);
+
 
                 // Highlight ranges on each calendar with appropriate month offset
                 ranges.forEach(range => {
-                    this.highlightRange(range.start, range.end, calendarElements[0], 0); // Current month
+                    this.highlightRange(range.start, range.end, calendarElements[0], 0, range.dailyFreeSpace); // Current month
                     if (calendarElements[1]) {
-                        this.highlightRange(range.start, range.end, calendarElements[1], 1); // Next month
+                        this.highlightRange(range.start, range.end, calendarElements[1], 1, range.dailyFreeSpace); // Next month
                     }
                     if (calendarElements[2]) {
-                        this.highlightRange(range.start, range.end, calendarElements[2], 2); // Month after next
+                        this.highlightRange(range.start, range.end, calendarElements[2], 2, range.dailyFreeSpace); // Month after next
                     }
                 });
             }
@@ -82,11 +87,11 @@ export class App implements OnInit, AfterViewInit {
     }
 
     protected rezervacieData(): Range[] {
-        return this.dataService.getTransformedRange(this.resolvedUserName());
+        return this.dataService.getTransformedRange(this.resolvedUserName(), this.totalSpaces());
     }
 
-    // Highlight range on calendar based on rezervacieData
-    protected highlightRange(start: Date, end: Date, calendarElement: HTMLElement, monthOffset: number = 0): void {
+    /** Highlight range on calendar based on rezervacieData */
+    protected highlightRange(start: Date, end: Date, calendarElement: HTMLElement, monthOffset: number = 0, dailyFreeSpace: number[] = []): void {
         // Calculate the target month based on offset
         const targetMonth = new Date(this.today);
         targetMonth.setMonth(this.today.getMonth() + monthOffset);
@@ -133,8 +138,17 @@ export class App implements OnInit, AfterViewInit {
                             cell.classList.add('end');
                         }
                     }
+
+                    // Add tooltip for dayCell - use day of month as index
+                    const freeSpaces = dailyFreeSpace[cellDate.getDate() - 1] ?? 0;
+                    this.addTooltip(cell, `Free spaces: ${freeSpaces}`);
                 }
             }
         });
+    }
+
+    protected addTooltip(cell: Element, text: string): void {
+        this.renderer.setAttribute(cell, 'nbTooltip', text);
+        this.renderer.setAttribute(cell, 'nbTooltipPlacement', 'top');
     }
 }
