@@ -41,24 +41,32 @@ export class App implements OnInit, AfterViewInit {
 
     ngAfterViewInit() {
         // Wait for the calendar to render
-        // setTimeout(() => {
-        //     const calendarElements = this.elementRef.nativeElement.querySelectorAll('nb-calendar');
+        setTimeout(() => {
+            const calendarElements = this.elementRef.nativeElement.querySelectorAll('nb-calendar');
 
-        //     if (calendarElements.length > 0) {
-        //         const ranges = this.rezervacieData();
+            if (calendarElements.length > 0) {
+                // Remove existing highlights
+                calendarElements.forEach((calendarElement: HTMLElement) => {
+                    const dayCells = calendarElement.querySelectorAll('nb-calendar-day-cell');
+                    dayCells.forEach((cell: Element) => {
+                        cell.classList.remove('selected');
+                    });
+                });
 
-        //         // Highlight ranges on each calendar with appropriate month offset
-        //         ranges.forEach(range => {
-        //             this.highlightRange(range.start, range.end, calendarElements[0], 0); // Current month
-        //             if (calendarElements[1]) {
-        //                 this.highlightRange(range.start, range.end, calendarElements[1], 1); // Next month
-        //             }
-        //             if (calendarElements[2]) {
-        //                 this.highlightRange(range.start, range.end, calendarElements[2], 2); // Month after next
-        //             }
-        //         });
-        //     }
-        // }, 100);
+                const ranges = this.rezervacieData();
+
+                // Highlight ranges on each calendar with appropriate month offset
+                ranges.forEach(range => {
+                    this.highlightRange(range.start, range.end, calendarElements[0], 0); // Current month
+                    if (calendarElements[1]) {
+                        this.highlightRange(range.start, range.end, calendarElements[1], 1); // Next month
+                    }
+                    if (calendarElements[2]) {
+                        this.highlightRange(range.start, range.end, calendarElements[2], 2); // Month after next
+                    }
+                });
+            }
+        }, 100);
     }
 
     get currentMonth(): Date {
@@ -115,7 +123,15 @@ export class App implements OnInit, AfterViewInit {
 
                     // Check if this date falls within the range
                     if (cellDate >= start && cellDate <= end) {
-                        cell.classList.add('selected');
+                        cell.classList.add('selected', 'in-range', 'range-cell');
+
+                        // Check for start and end dates
+                        if (cellDate.getTime() === start.getTime()) {
+                            cell.classList.add('start');
+                        }
+                        if (cellDate.getTime() === end.getTime()) {
+                            cell.classList.add('end');
+                        }
                     }
                 }
             }
