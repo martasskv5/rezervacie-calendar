@@ -9,8 +9,8 @@
             - Calendar: https://akveo.github.io/nebular/docs/components/calendar/overview#nbcalendarcomponent
             - Calendar Range: https://akveo.github.io/nebular/docs/components/calendar-range/overview#nbcalendarrangecomponent
           -->
-        <nb-calendar [min]="today" [date]="currentMonth" [showNavigation]="showNavigation" [boundingMonth]="boundingMonth"></nb-calendar>
-        <nb-calendar [date]="nextMonth" [showNavigation]="showNavigation" [boundingMonth]="boundingMonth"></nb-calendar>
-        <nb-calendar [date]="monthAfterNext" [showNavigation]="showNavigation" [boundingMonth]="boundingMonth"></nb-calendar>
+        <nb-calendar [min]="today" [date]="currentMonth" [visibleDate]="currentMonth" [showNavigation]="showNavigation" [boundingMonth]="boundingMonth" [size]="'large'"></nb-calendar>
+        <nb-calendar [date]="nextMonth" [visibleDate]="nextMonth" [showNavigation]="showNavigation" [boundingMonth]="boundingMonth" [size]="'large'"></nb-calendar>
+        <nb-calendar [date]="monthAfterNext" [visibleDate]="monthAfterNext" [showNavigation]="showNavigation" [boundingMonth]="boundingMonth" [size]="'large'"></nb-calendar>
     </nb-layout-column>
 </nb-layout>
