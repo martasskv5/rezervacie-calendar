@@ -1,4 +1,4 @@
-import { Component, inject, effect, signal } from '@angular/core';
+import { Component, inject, effect, signal, HostBinding } from '@angular/core';
 import { NbCalendarDayCellComponent, NbDateService, NbTooltipModule } from '@nebular/theme';
 import { Range } from '../Models/Calendar';
 import { CalendarRangeService } from '../calendar-range.service';
@@ -8,11 +8,6 @@ import { CalendarRangeService } from '../calendar-range.service';
     imports: [NbTooltipModule],
     template: `<div 
         class="cell-content" 
-        [class.selected]="isInRange()"
-        [class.in-range]="isInRange()"
-        [class.range-cell]="isInRange()"
-        [class.start]="isRangeStart()"
-        [class.end]="isRangeEnd()"
         [nbTooltip]="getTooltipText(date)" 
         [nbTooltipPlacement]="'top'"><div>{{ day }}</div></div>`,
     styleUrls: ['./calendar-day-cell.component.scss'],
@@ -20,6 +15,31 @@ import { CalendarRangeService } from '../calendar-range.service';
 export class CalendarDayCellComponent extends NbCalendarDayCellComponent<Date> {
     private rangeService = inject(CalendarRangeService);
     tooltipText = signal<string>('');
+
+    @HostBinding('class.selected')
+    get hostSelected(): boolean {
+        return this.isInRange();
+    }
+
+    @HostBinding('class.in-range')
+    get hostInRange(): boolean {
+        return this.isInRange();
+    }
+
+    @HostBinding('class.range-cell')
+    get hostRangeCell(): boolean {
+        return this.isInRange();
+    }
+
+    @HostBinding('class.start')
+    get hostStart(): boolean {
+        return this.isRangeStart();
+    }
+
+    @HostBinding('class.end')
+    get hostEnd(): boolean {
+        return this.isRangeEnd();
+    }
 
     constructor(protected override dateService: NbDateService<Date>) {
         super(dateService);
@@ -86,12 +106,19 @@ export class CalendarDayCellComponent extends NbCalendarDayCellComponent<Date> {
         });
 
         if (matchingRange) {
-            const dayOfMonth = cellDate.getDate();
-            const freeSpaces = matchingRange.dailyFreeSpace[dayOfMonth - 1] ?? 0;
+            // Get the first day of the month containing the range start
+            const rangeStart = new Date(matchingRange.start);
+            rangeStart.setHours(0, 0, 0, 0);
+            const firstDayOfMonth = new Date(rangeStart.getFullYear(), rangeStart.getMonth(), 1);
+            firstDayOfMonth.setHours(0, 0, 0, 0);
+            
+            // Calculate the index based on the first day of the month
+            const dayOffset = Math.floor((cellDate.getTime() - firstDayOfMonth.getTime()) / (24 * 60 * 60 * 1000));
+            const freeSpaces = matchingRange.dailyFreeSpace[dayOffset] ?? 0;
             return `Free spaces: ${freeSpaces}`;
         }
 
-        return '';
+        return `No reservations`;
     }
 
     private updateTooltipText(): void {
