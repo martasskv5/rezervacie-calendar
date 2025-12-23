@@ -16,7 +16,7 @@
             [visibleDate]="currentMonth"
             [showNavigation]="showNavigation"
             [boundingMonth]="boundingMonth"
-            [size]="'large'"
+            [size]="size()"
             [firstDayOfWeek]="1"
         ></nb-calendar>
     </nb-layout-column>
@@ -27,7 +27,7 @@
             [visibleDate]="nextMonth"
             [showNavigation]="showNavigation"
             [boundingMonth]="boundingMonth"
-            [size]="'large'"
+            [size]="size()"
             [firstDayOfWeek]="1"
         ></nb-calendar>
     </nb-layout-column>
@@ -38,7 +38,7 @@
             [visibleDate]="monthAfterNext"
             [showNavigation]="showNavigation"
             [boundingMonth]="boundingMonth"
-            [size]="'large'"
+            [size]="size()"
             [firstDayOfWeek]="1"
         ></nb-calendar>
     </nb-layout-column>

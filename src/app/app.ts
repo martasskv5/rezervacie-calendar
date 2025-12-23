@@ -5,11 +5,11 @@ import { Range } from './Models/Calendar';
 import { CalendarDayCellComponent } from './calendar-day-cell/calendar-day-cell.component';
 import { CalendarRangeService } from './calendar-range.service';
 
-import { NbCalendarModule, NbLayoutModule, NbTooltipModule, NbOverlayModule } from '@nebular/theme';
+import { NbCalendarModule, NbLayoutModule, NbTooltipModule, NbOverlayModule, NbCalendarSizeValues } from '@nebular/theme';
 
 @Component({
     selector: 'rezervacie-calendar-root, [data-calendar-root]',
-    imports: [NbLayoutModule, NbCalendarModule, NbTooltipModule, NbOverlayModule, CalendarDayCellComponent],
+    imports: [NbLayoutModule, NbCalendarModule, NbTooltipModule, NbOverlayModule],
     templateUrl: './app.html',
     styleUrl: './app.scss'
 })
@@ -20,8 +20,9 @@ export class App implements OnInit {
     protected customDayCellComponent = CalendarDayCellComponent;
     protected ranges = signal<Range[]>([]);
 
-    protected readonly userName = input<string>('');
-    protected resolvedUserName = signal<string>('');
+    protected readonly userName = input<string>('demo');
+    // protected resolvedUserName = signal<string>('');
+    protected readonly size = input<NbCalendarSizeValues>('large');
     protected totalSpaces = signal<number>(0);
     today = new Date();
     showNavigation = false;
@@ -29,10 +30,10 @@ export class App implements OnInit {
 
     ngOnInit() {
         // Get userName from input property (passed via Angular)
-        let resolvedName = this.userName() || 'demo';
+        // let resolvedName = this.userName() || 'demo';
 
-        this.resolvedUserName.set(resolvedName);
-        this.totalSpaces.set(this.dataService.getTotalSpace(resolvedName));
+        // this.resolvedUserName.set(resolvedName);
+        this.totalSpaces.set(this.dataService.getTotalSpace(this.userName()));
         this.today.setHours(0, 0, 0, 0);
 
         // Load ranges data and share with day cell component via service
@@ -40,6 +41,8 @@ export class App implements OnInit {
         this.ranges.set(ranges);
         this.rangeService.setRanges(ranges);
         console.log(ranges);
+        console.log(this.size());
+        
     }
 
     get currentMonth(): Date {
@@ -55,6 +58,6 @@ export class App implements OnInit {
     }
 
     protected rezervacieData(): Range[] {
-        return this.dataService.getTransformedRange(this.resolvedUserName(), this.totalSpaces());
+        return this.dataService.getTransformedRange(this.userName(), this.totalSpaces());
     }
 }
