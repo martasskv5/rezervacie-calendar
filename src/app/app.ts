@@ -1,42 +1,60 @@
-import { Component, signal, inject, input, OnInit, ElementRef } from '@angular/core';
+import { Component, signal, inject, input, OnInit } from '@angular/core';
 import { DataService } from './data.service';
 import { RezervacieData } from './Models/RezervacieData';
+import { Range } from './Models/Calendar';
+import { CalendarDayCellComponent } from './calendar-day-cell/calendar-day-cell.component';
+import { CalendarRangeService } from './calendar-range.service';
 
-import { NbCalendarModule, NbLayoutModule } from '@nebular/theme';
+import { NbCalendarModule, NbLayoutModule, NbTooltipModule, NbOverlayModule } from '@nebular/theme';
 
 @Component({
     selector: 'rezervacie-calendar-root, [data-calendar-root]',
-    imports: [NbLayoutModule, NbCalendarModule],
+    imports: [NbLayoutModule, NbCalendarModule, NbTooltipModule, NbOverlayModule, CalendarDayCellComponent],
     templateUrl: './app.html',
     styleUrl: './app.scss'
 })
 export class App implements OnInit {
     protected readonly title = signal('rezervacie-calendar');
     protected readonly dataService = inject(DataService);
-    private readonly elementRef = inject(ElementRef);
+    private readonly rangeService = inject(CalendarRangeService);
+    protected customDayCellComponent = CalendarDayCellComponent;
+    protected ranges = signal<Range[]>([]);
 
     protected readonly userName = input<string>('');
     protected resolvedUserName = signal<string>('');
+    protected totalSpaces = signal<number>(0);
+    today = new Date();
+    showNavigation = false;
+    boundingMonth = false;
 
     ngOnInit() {
         // Get userName from input property (passed via Angular)
-        let resolvedName = this.userName();
-        
-        // If not provided via input, try to get from element attributes
-        if (!resolvedName) {
-            const element = this.elementRef.nativeElement;
-            resolvedName = element.getAttribute('user-name') || 
-                          element.getAttribute('data-user-name') ||
-                          element.getAttribute('userName') ||
-                          'demo';
-        }
-        
+        let resolvedName = this.userName() || 'demo';
+
         this.resolvedUserName.set(resolvedName);
+        this.totalSpaces.set(this.dataService.getTotalSpace(resolvedName));
+        this.today.setHours(0, 0, 0, 0);
+
+        // Load ranges data and share with day cell component via service
+        const ranges = this.rezervacieData();
+        this.ranges.set(ranges);
+        this.rangeService.setRanges(ranges);
+        console.log(ranges);
     }
 
-    protected rezervacieData(): RezervacieData[] {
-        return this.dataService.getData(this.resolvedUserName());
+    get currentMonth(): Date {
+        return new Date(this.today.getFullYear(), this.today.getMonth(), 1);
     }
 
-    constructor() { }
+    get nextMonth(): Date {
+        return new Date(this.today.getFullYear(), this.today.getMonth() + 1, 1);
+    }
+
+    get monthAfterNext(): Date {
+        return new Date(this.today.getFullYear(), this.today.getMonth() + 2, 1);
+    }
+
+    protected rezervacieData(): Range[] {
+        return this.dataService.getTransformedRange(this.resolvedUserName(), this.totalSpaces());
+    }
 }
