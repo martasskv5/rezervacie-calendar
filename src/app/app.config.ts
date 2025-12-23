@@ -1,6 +1,6 @@
 import { ApplicationConfig, importProvidersFrom, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter } from '@angular/router';
-import { NbThemeModule } from '@nebular/theme';
+import { NbThemeModule, NbDateService, NbNativeDateService } from '@nebular/theme';
 import { provideAnimations } from '@angular/platform-browser/animations';
 
 import { routes } from './app.routes';
@@ -10,6 +10,7 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
     provideAnimations(),
+    { provide: NbDateService, useClass: NbNativeDateService },
     importProvidersFrom(
       NbThemeModule.forRoot({ name: 'default' })
     )
