@@ -19,6 +19,8 @@
             [size]="'large'"
             [firstDayOfWeek]="1"
         ></nb-calendar>
+    </nb-layout-column>
+    <nb-layout-column>
         <nb-calendar
             [dayCellComponent]="customDayCellComponent"
             [(date)]="nextMonth"
@@ -28,6 +30,8 @@
             [size]="'large'"
             [firstDayOfWeek]="1"
         ></nb-calendar>
+    </nb-layout-column>
+    <nb-layout-column>
         <nb-calendar
             [dayCellComponent]="customDayCellComponent"
             [(date)]="monthAfterNext"
