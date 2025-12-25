@@ -1,14 +1,29 @@
 <nb-layout>
-    <nb-layout-column>
-        <!-- Selectovanie rozsahu datumov z API:
-          - bud importovat "NbCalendarRangeModule" namiesto "NbCalendarModule" a pouzit <nb-calendar-range> komponent
-            a "nb-calendar-range-day-cell" davat triedu "selected" pre vybrane dni a asi bude treba jnejako vypnut range selection pre uzivatela
-          - alebo vytvorit vlastny "dayCellComponent", ktory bude vediet zobrazit vybrane dni v rozsahu
+    <!-- Selectovanie rozsahu datumov z API:
+      - bud importovat "NbCalendarRangeModule" namiesto "NbCalendarModule" a pouzit <nb-calendar-range> komponent
+        a "nb-calendar-range-day-cell" davat triedu "selected" pre vybrane dni a asi bude treba jnejako vypnut range selection pre uzivatela
+      - alebo vytvorit vlastny "dayCellComponent", ktory bude vediet zobrazit vybrane dni v rozsahu
 
-          docs:
-            - Calendar: https://akveo.github.io/nebular/docs/components/calendar/overview#nbcalendarcomponent
-            - Calendar Range: https://akveo.github.io/nebular/docs/components/calendar-range/overview#nbcalendarrangecomponent
-          -->
+      docs:
+        - Calendar: https://akveo.github.io/nebular/docs/components/calendar/overview#nbcalendarcomponent
+        - Calendar Range: https://akveo.github.io/nebular/docs/components/calendar-range/overview#nbcalendarrangecomponent
+      -->
+    @for (i of calendarIndices(); track i) {
+        <nb-layout-column>
+            <nb-calendar
+                [dayCellComponent]="customDayCellComponent"
+                [min]="today"
+                [date]="getMonthForIndex(i)"
+                [visibleDate]="getMonthForIndex(i)"
+                [showNavigation]="showNavigation"
+                [boundingMonth]="boundingMonth"
+                [size]="size()"
+                [firstDayOfWeek]="1"
+            ></nb-calendar>
+        </nb-layout-column>
+    }
+
+    <!-- <nb-layout-column>
         <nb-calendar
             [dayCellComponent]="customDayCellComponent"
             [min]="today"
@@ -41,5 +56,5 @@
             [size]="size()"
             [firstDayOfWeek]="1"
         ></nb-calendar>
-    </nb-layout-column>
+    </nb-layout-column> -->
 </nb-layout>

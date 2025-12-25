@@ -1,4 +1,4 @@
-import { Component, signal, inject, input, OnInit } from '@angular/core';
+import { Component, signal, inject, input, OnInit, computed } from '@angular/core';
 import { DataService } from './data.service';
 import { RezervacieData } from './Models/RezervacieData';
 import { Range } from './Models/Calendar';
@@ -23,6 +23,10 @@ export class App implements OnInit {
     protected readonly userName = input<string>('demo');
     // protected resolvedUserName = signal<string>('');
     protected readonly size = input<NbCalendarSizeValues>('large');
+    protected readonly numberOfCalendars = input<number>(3);
+    protected readonly calendarIndices = computed(() =>
+        Array.from({ length: this.numberOfCalendars() }, (_, i) => i)
+    );
     protected totalSpaces = signal<number>(0);
     today = new Date();
     showNavigation = false;
@@ -40,24 +44,16 @@ export class App implements OnInit {
         const ranges = this.rezervacieData();
         this.ranges.set(ranges);
         this.rangeService.setRanges(ranges);
-        console.log(ranges);
-        console.log(this.size());
-        
-    }
+        // console.log(ranges);
+        // console.log(this.size());
 
-    get currentMonth(): Date {
-        return new Date(this.today.getFullYear(), this.today.getMonth(), 1);
-    }
-
-    get nextMonth(): Date {
-        return new Date(this.today.getFullYear(), this.today.getMonth() + 1, 1);
-    }
-
-    get monthAfterNext(): Date {
-        return new Date(this.today.getFullYear(), this.today.getMonth() + 2, 1);
     }
 
     protected rezervacieData(): Range[] {
         return this.dataService.getTransformedRange(this.userName(), this.totalSpaces());
+    }
+
+    getMonthForIndex(index: number): Date {
+        return new Date(this.today.getFullYear(), this.today.getMonth() + index, 1);
     }
 }
