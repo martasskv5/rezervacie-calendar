@@ -8,53 +8,21 @@
         - Calendar: https://akveo.github.io/nebular/docs/components/calendar/overview#nbcalendarcomponent
         - Calendar Range: https://akveo.github.io/nebular/docs/components/calendar-range/overview#nbcalendarrangecomponent
       -->
-    @for (i of calendarIndices(); track i) {
-        <nb-layout-column>
-            <nb-calendar
+      
+      @for (i of calendarIndices(); track i) {
+          <nb-layout-column>
+              <nb-layout-header>{{ getMonthName(getMonthForIndex(i)) }}</nb-layout-header>
+
+              <nb-calendar
                 [dayCellComponent]="customDayCellComponent"
                 [min]="today"
                 [date]="getMonthForIndex(i)"
                 [visibleDate]="getMonthForIndex(i)"
                 [showNavigation]="showNavigation"
-                [boundingMonth]="boundingMonth"
+                [boundingMonth]="boundingMonthComputed()"
                 [size]="size()"
                 [firstDayOfWeek]="1"
             ></nb-calendar>
         </nb-layout-column>
     }
-
-    <!-- <nb-layout-column>
-        <nb-calendar
-            [dayCellComponent]="customDayCellComponent"
-            [min]="today"
-            [(date)]="currentMonth"
-            [visibleDate]="currentMonth"
-            [showNavigation]="showNavigation"
-            [boundingMonth]="boundingMonth"
-            [size]="size()"
-            [firstDayOfWeek]="1"
-        ></nb-calendar>
-    </nb-layout-column>
-    <nb-layout-column>
-        <nb-calendar
-            [dayCellComponent]="customDayCellComponent"
-            [(date)]="nextMonth"
-            [visibleDate]="nextMonth"
-            [showNavigation]="showNavigation"
-            [boundingMonth]="boundingMonth"
-            [size]="size()"
-            [firstDayOfWeek]="1"
-        ></nb-calendar>
-    </nb-layout-column>
-    <nb-layout-column>
-        <nb-calendar
-            [dayCellComponent]="customDayCellComponent"
-            [(date)]="monthAfterNext"
-            [visibleDate]="monthAfterNext"
-            [showNavigation]="showNavigation"
-            [boundingMonth]="boundingMonth"
-            [size]="size()"
-            [firstDayOfWeek]="1"
-        ></nb-calendar>
-    </nb-layout-column> -->
 </nb-layout>
