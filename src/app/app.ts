@@ -25,15 +25,24 @@ export class App implements OnInit {
     // Dynamic 
     /** User name used for accessing reservations in database */
     protected readonly userName = input<string>('demo');
+
     /** Size of the calendar */
     protected readonly size = input<NbCalendarSizeValues>('large');
-    /** Number of calendars to display */
-    protected readonly numberOfCalendars = input<number>(3);
+
+    /** Number of calendars to display (string input) */
+    protected readonly numberOfCalendarsInput = input<string>('3');
+    protected readonly numberOfCalendars = computed(
+        () => Math.max(1, Number(this.numberOfCalendarsInput()) || 1)
+    );
     protected readonly calendarIndices = computed(() =>
         Array.from({ length: this.numberOfCalendars() }, (_, i) => i)
     );
-    /** Whether to show the bounding month dates */
-    protected readonly boundingMonth = input<boolean>(false);
+
+    /** Whether to show the bounding month dates (string input) */
+    protected readonly boundingMonthInput = input<string>('false');
+    protected readonly boundingMonth = computed(
+        () => this.boundingMonthInput() === 'true'
+    );
     protected readonly boundingMonthComputed = computed(() => this.boundingMonth());
 
     ngOnInit() {
@@ -49,8 +58,8 @@ export class App implements OnInit {
         this.ranges.set(ranges);
         this.rangeService.setRanges(ranges);
         // console.log(ranges);
-        console.log(this.size());
-        console.log(this.calendarIndices());
+        // console.log(this.size());
+        // console.log(this.calendarIndices());
     }
 
     protected rezervacieData(): Range[] {
