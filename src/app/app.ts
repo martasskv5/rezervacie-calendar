@@ -1,15 +1,14 @@
-import { Component, signal, inject, input, OnInit } from '@angular/core';
+import { Component, signal, inject, input, OnInit, computed } from '@angular/core';
 import { DataService } from './data.service';
-import { RezervacieData } from './Models/RezervacieData';
 import { Range } from './Models/Calendar';
 import { CalendarDayCellComponent } from './calendar-day-cell/calendar-day-cell.component';
 import { CalendarRangeService } from './calendar-range.service';
 
-import { NbCalendarModule, NbLayoutModule, NbTooltipModule, NbOverlayModule } from '@nebular/theme';
+import { NbCalendarModule, NbLayoutModule, NbTooltipModule, NbOverlayModule, NbCalendarSizeValues } from '@nebular/theme';
 
 @Component({
     selector: 'rezervacie-calendar-root, [data-calendar-root]',
-    imports: [NbLayoutModule, NbCalendarModule, NbTooltipModule, NbOverlayModule, CalendarDayCellComponent],
+    imports: [NbLayoutModule, NbCalendarModule, NbTooltipModule, NbOverlayModule],
     templateUrl: './app.html',
     styleUrl: './app.scss'
 })
@@ -19,42 +18,56 @@ export class App implements OnInit {
     private readonly rangeService = inject(CalendarRangeService);
     protected customDayCellComponent = CalendarDayCellComponent;
     protected ranges = signal<Range[]>([]);
-
-    protected readonly userName = input<string>('');
-    protected resolvedUserName = signal<string>('');
     protected totalSpaces = signal<number>(0);
     today = new Date();
     showNavigation = false;
-    boundingMonth = false;
+
+    // Dynamic 
+    /** User name used for accessing reservations in database */
+    protected readonly userName = input<string>('demo');
+
+    /** Size of the calendar */
+    protected readonly size = input<NbCalendarSizeValues>('large');
+
+    /** Number of calendars to display (string input) */
+    protected readonly numberOfCalendarsInput = input<string>('3');
+    protected readonly numberOfCalendars = computed(
+        () => Math.max(1, Number(this.numberOfCalendarsInput()) || 1)
+    );
+    protected readonly calendarIndices = computed(() =>
+        Array.from({ length: this.numberOfCalendars() }, (_, i) => i)
+    );
+
+    /** Whether to show the bounding month dates (string input) */
+    protected readonly boundingMonthInput = input<string>('false');
+    protected readonly boundingMonth = computed(
+        () => this.boundingMonthInput() === 'true'
+    );
+    protected readonly boundingMonthComputed = computed(() => this.boundingMonth());
 
     ngOnInit() {
-        // Get userName from input property (passed via Angular)
-        let resolvedName = this.userName() || 'demo';
-
-        this.resolvedUserName.set(resolvedName);
-        this.totalSpaces.set(this.dataService.getTotalSpace(resolvedName));
+        this.totalSpaces.set(this.dataService.getTotalSpace(this.userName()));
         this.today.setHours(0, 0, 0, 0);
 
         // Load ranges data and share with day cell component via service
         const ranges = this.rezervacieData();
         this.ranges.set(ranges);
         this.rangeService.setRanges(ranges);
-        console.log(ranges);
     }
 
-    get currentMonth(): Date {
-        return new Date(this.today.getFullYear(), this.today.getMonth(), 1);
-    }
-
-    get nextMonth(): Date {
-        return new Date(this.today.getFullYear(), this.today.getMonth() + 1, 1);
-    }
-
-    get monthAfterNext(): Date {
-        return new Date(this.today.getFullYear(), this.today.getMonth() + 2, 1);
-    }
-
+    /** Get transformed rezervacie data for given user */
     protected rezervacieData(): Range[] {
-        return this.dataService.getTransformedRange(this.resolvedUserName(), this.totalSpaces());
+        return this.dataService.getTransformedRange(this.userName(), this.totalSpaces());
+    }
+
+    /** Get the first day of the month for a given index relative to today */
+    getMonthForIndex(index: number): Date {
+        return new Date(this.today.getFullYear(), this.today.getMonth() + index, 1);
+    }
+
+    /** Get the month name in Slovak for a given date */
+    getMonthName(date: Date): string {
+        const dateString = date.toLocaleString('sk-SK', { month: 'long' });
+        return dateString.charAt(0).toUpperCase() + dateString.slice(1);
     }
 }

@@ -5,6 +5,4 @@ export interface RezervacieData {
     end: Date;
     /** Number of space used by this reservation */
     spaces: number;
-    title?: string;
-    description?: string;
 }
