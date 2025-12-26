@@ -82,6 +82,7 @@ export class DataService {
         return 20; // Fixed total space
     }
 
+    /** Get transformed rezervacie data as merged ranges with daily free space */
     getTransformedRange(userName: string, totalSpace: number = 50): Range[] {
         const data = this.getData(userName);
 

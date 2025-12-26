@@ -46,10 +46,6 @@ export class App implements OnInit {
     protected readonly boundingMonthComputed = computed(() => this.boundingMonth());
 
     ngOnInit() {
-        // Get userName from input property (passed via Angular)
-        // let resolvedName = this.userName() || 'demo';
-
-        // this.resolvedUserName.set(resolvedName);
         this.totalSpaces.set(this.dataService.getTotalSpace(this.userName()));
         this.today.setHours(0, 0, 0, 0);
 
@@ -57,19 +53,19 @@ export class App implements OnInit {
         const ranges = this.rezervacieData();
         this.ranges.set(ranges);
         this.rangeService.setRanges(ranges);
-        // console.log(ranges);
-        // console.log(this.size());
-        // console.log(this.calendarIndices());
     }
 
+    /** Get transformed rezervacie data for given user */
     protected rezervacieData(): Range[] {
         return this.dataService.getTransformedRange(this.userName(), this.totalSpaces());
     }
 
+    /** Get the first day of the month for a given index relative to today */
     getMonthForIndex(index: number): Date {
         return new Date(this.today.getFullYear(), this.today.getMonth() + index, 1);
     }
 
+    /** Get the month name in Slovak for a given date */
     getMonthName(date: Date): string {
         const dateString = date.toLocaleString('sk-SK', { month: 'long' });
         return dateString.charAt(0).toUpperCase() + dateString.slice(1);
