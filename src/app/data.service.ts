@@ -7,6 +7,7 @@ import { Range } from './Models/Calendar';
 })
 export class DataService {
     private rezervacie: RezervacieData[] = this.generateSampleData();
+    private userName: string = 'demo';
 
     private generateSampleData(): RezervacieData[] {
         const today = new Date();
@@ -42,7 +43,7 @@ export class DataService {
         samples.push({
             start: new Date(today.getTime() + 40 * 24 * 60 * 60 * 1000),
             end: new Date(today.getTime() + 48 * 24 * 60 * 60 * 1000),
-            spaces: 4
+            spaces: 14
         });
         samples.push({
             start: new Date(today.getTime() + 45 * 24 * 60 * 60 * 1000),
@@ -61,7 +62,7 @@ export class DataService {
         samples.push({
             start: new Date(today.getTime() + 70 * 24 * 60 * 60 * 1000),
             end: new Date(today.getTime() + 73 * 24 * 60 * 60 * 1000),
-            spaces: 8
+            spaces: 15
         });
         samples.push({
             start: new Date(today.getTime() + 90 * 24 * 60 * 60 * 1000),
@@ -72,18 +73,23 @@ export class DataService {
         return samples;
     }
 
+    /** Set the current user name */
+    setUserName(userName: string) {
+        this.userName = userName;
+    }
+
     /** Fetch rezervacie data for a given user */
-    getData(userName: string): RezervacieData[] {
+    getData(userName: string = this.userName): RezervacieData[] {
         return this.rezervacie;
     }
 
     /** Fetch total available space for a single day for a given user */
-    getTotalSpace(userName: string): number {
+    getTotalSpace(userName: string = this.userName): number {
         return 20; // Fixed total space
     }
 
     /** Get transformed rezervacie data as merged ranges with daily free space */
-    getTransformedRange(userName: string, totalSpace: number = 50): Range[] {
+    getTransformedRange(userName: string = this.userName, totalSpace: number = this.getTotalSpace(userName)): Range[] {
         const data = this.getData(userName);
 
         if (data.length === 0) {
