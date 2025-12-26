@@ -7,7 +7,8 @@ import { CalendarRangeService } from '../calendar-range.service';
     selector: 'rezervacie-calendar-day-cell',
     imports: [NbTooltipModule],
     template: `<div 
-        class="cell-content" 
+        class="cell-content"
+        [class.blue]="isInRange()"
         [nbTooltip]="getTooltipText(date)" 
         [nbTooltipPlacement]="'top'"><div>{{ day }}</div></div>`,
     styleUrls: ['./calendar-day-cell.component.scss'],
@@ -17,6 +18,7 @@ export class CalendarDayCellComponent extends NbCalendarDayCellComponent<Date> {
     tooltipText = signal<string>('');
 
     @HostBinding('class.selected')
+    @HostBinding('class.blue')
     get hostSelected(): boolean {
         return this.isInRange();
     }

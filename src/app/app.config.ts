@@ -12,7 +12,7 @@ export const appConfig: ApplicationConfig = {
     provideAnimations(),
     { provide: NbDateService, useClass: NbNativeDateService },
     importProvidersFrom(
-      NbThemeModule.forRoot({ name: 'default' })
+      NbThemeModule.forRoot({ name: 'custom' })
     )
   ]
 };
