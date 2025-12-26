@@ -30,6 +30,11 @@ if ($null -eq $pageantProcess) {
 $js = Get-ChildItem -Path ".\dist\rezervacie-calendar\browser" -Recurse -Include *.js | Where-Object { $_.FullName -match "(\.js$)" }
 $css = Get-ChildItem -Path ".\dist\rezervacie-calendar\browser" -Recurse -Include *.css | Where-Object { $_.FullName -match "(\.css$)" }
 
+$calendarJs = $js | Select-Object -First 1
+$calendarCss = $css | Select-Object -First 1
+$calendarJsHash = if ($calendarJs) { (Get-FileHash -Algorithm SHA256 -Path $calendarJs.FullName).Hash } else { "" }
+$calendarCssHash = if ($calendarCss) { (Get-FileHash -Algorithm SHA256 -Path $calendarCss.FullName).Hash } else { "" }
+
 $pscpPath = where.exe pscp.exe
 $plinkPath = where.exe plink.exe
 
@@ -53,6 +58,10 @@ $versionMetadata = @{
     timestamp = (Get-Date -Format "o")
     gitCommit = $gitCommit
     buildPath = $remoteVersionPathTimestamped
+    assets = @{
+        calendarJsSha256 = $calendarJsHash
+        calendarCssSha256 = $calendarCssHash
+    }
 } | ConvertTo-Json
 
 # Save version.json locally
