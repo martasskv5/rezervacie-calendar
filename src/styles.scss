@@ -2,6 +2,8 @@
 @use '@nebular/theme/styles/theming' as *;
 @use '@nebular/theme/styles/globals' as *;
 
+@use 'themes' as *;
+
 @include nb-install() {
 	@include nb-theme-global();
 }
