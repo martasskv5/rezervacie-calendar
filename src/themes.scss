@@ -1,7 +1,6 @@
 @forward '@nebular/theme/styles/theming';
 @use '@nebular/theme/styles/theming' as *;
 @use '@nebular/theme/styles/themes/default';
-@use '@nebular/theme/styles/themes/dark';
 
 $nb-enable-css-custom-properties: true;
 
@@ -24,24 +23,7 @@ $nb-themes: nb-register-theme(
     default
 );
 
-$nb-themes: nb-register-theme(
-    (
-        calendar-cell-selected-background-color-green: color-success-500,
-        calendar-cell-selected-background-color-red: color-danger-500,
-        calendar-cell-selected-background-color-yellow: color-warning-500,
-        calendar-cell-selected-background-color-blue: color-primary-500,
-        calendar-cell-selected-hover-background-color-green: color-success-400,
-        calendar-cell-selected-hover-background-color-red: color-danger-400,
-        calendar-cell-selected-hover-background-color-yellow: color-warning-400,
-        calendar-cell-selected-hover-background-color-blue: color-primary-400,
-        calendar-cell-selected-hover-border-color-green: calendar-cell-selected-hover-background-color-green,
-        calendar-cell-selected-hover-border-color-red: calendar-cell-selected-hover-background-color-red,
-        calendar-cell-selected-hover-border-color-yellow: calendar-cell-selected-hover-background-color-yellow,
-        calendar-cell-selected-hover-border-color-blue: calendar-cell-selected-hover-background-color-blue,
-    ),
-    custom_dark,
-    dark
-);
+// Removed unused dark theme registration to reduce CSS output size
 
 nb-calendar-picker .range-cell.in-range.selected:not(.disabled):not(.empty).green,
 nb-calendar-picker .day-cell:not(.disabled):not(.empty).selected .cell-content.green {

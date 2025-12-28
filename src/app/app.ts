@@ -4,11 +4,11 @@ import { Range } from './Models/Calendar';
 import { CalendarDayCellComponent } from './calendar-day-cell/calendar-day-cell.component';
 import { CalendarRangeService } from './calendar-range.service';
 
-import { NbCalendarModule, NbLayoutModule, NbTooltipModule, NbOverlayModule, NbCalendarSizeValues } from '@nebular/theme';
+import { NbCalendarModule, NbLayoutModule, NbCalendarSizeValues } from '@nebular/theme';
 
 @Component({
     selector: 'rezervacie-calendar-root, [data-calendar-root]',
-    imports: [NbLayoutModule, NbCalendarModule, NbTooltipModule, NbOverlayModule],
+    imports: [NbLayoutModule, NbCalendarModule],
     templateUrl: './app.html',
     styleUrl: './app.scss'
 })
