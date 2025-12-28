@@ -32,8 +32,19 @@ $css = Get-ChildItem -Path ".\dist\rezervacie-calendar\browser" -Recurse -Includ
 
 $calendarJs = $js | Select-Object -First 1
 $calendarCss = $css | Select-Object -First 1
-$calendarJsHash = if ($calendarJs) { (Get-FileHash -Algorithm SHA256 -Path $calendarJs.FullName).Hash } else { "" }
-$calendarCssHash = if ($calendarCss) { (Get-FileHash -Algorithm SHA256 -Path $calendarCss.FullName).Hash } else { "" }
+
+# Function to compute SHA256 hash (compatible with older PowerShell versions)
+function Get-SHA256Hash {
+    param([string]$FilePath)
+    $sha256 = [System.Security.Cryptography.SHA256]::Create()
+    $stream = [System.IO.File]::OpenRead($FilePath)
+    $hash = $sha256.ComputeHash($stream)
+    $stream.Close()
+    return [System.BitConverter]::ToString($hash).Replace("-", "").ToLower()
+}
+
+$calendarJsHash = if ($calendarJs) { Get-SHA256Hash -FilePath $calendarJs.FullName } else { "" }
+$calendarCssHash = if ($calendarCss) { Get-SHA256Hash -FilePath $calendarCss.FullName } else { "" }
 
 $pscpPath = where.exe pscp.exe
 $plinkPath = where.exe plink.exe
