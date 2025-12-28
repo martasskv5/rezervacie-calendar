@@ -12,7 +12,7 @@ export const appConfig: ApplicationConfig = {
     provideNoopAnimations(),
     { provide: NbDateService, useClass: NbNativeDateService },
     importProvidersFrom(
-      NbThemeModule.forRoot({ name: 'custom' })
+      NbThemeModule.forRoot({ name: 'rezervacie-light' })
     )
   ]
 };

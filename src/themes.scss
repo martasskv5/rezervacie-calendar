@@ -18,8 +18,11 @@ $nb-themes: nb-register-theme(
         calendar-cell-selected-hover-border-color-red: calendar-cell-selected-hover-background-color-red,
         calendar-cell-selected-hover-border-color-yellow: calendar-cell-selected-hover-background-color-yellow,
         calendar-cell-selected-hover-border-color-blue: calendar-cell-selected-hover-background-color-blue,
+
+        header-padding: 0.5rem,
+        header-height: 2.5rem,
     ),
-    custom,
+    rezervacie-light,
     default
 );
 
