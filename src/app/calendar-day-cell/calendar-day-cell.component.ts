@@ -5,7 +5,7 @@ import { CalendarRangeService } from '../calendar-range.service';
 import { DataService } from '../data.service';
 
 // Color scheme for the calendar day cell component
-// - Red: 90-100% booked
+// - Red: 100% booked
 // - Yellow: 70-89% booked
 // - Blue: 50-69% booked
 // - Green: 0-49% booked
@@ -15,8 +15,8 @@ import { DataService } from '../data.service';
     imports: [NbTooltipModule],
     template: `<div 
         class="cell-content"
-        [class.red]="pct >= 90"
-        [class.yellow]="pct >= 70 && pct < 90"
+        [class.red]="pct >= 100"
+        [class.yellow]="pct >= 70 && pct < 100"
         [class.blue]="pct >= 50 && pct < 70"
         [class.green]="pct > 0 && pct < 50"
         [nbTooltip]="getTooltipText(date)" 
@@ -76,6 +76,7 @@ export class CalendarDayCellComponent extends NbCalendarDayCellComponent<Date> {
 
     constructor(protected override dateService: NbDateService<Date>) {
         super(dateService);
+        // dateService.setLocale("sk-SK");
 
         effect(() => {
             this.pct = this.getBookedPercentage(this.date);
@@ -153,10 +154,11 @@ export class CalendarDayCellComponent extends NbCalendarDayCellComponent<Date> {
             // Calculate the index based on the first day of the month
             const dayOffset = Math.floor((cellDate.getTime() - firstDayOfMonth.getTime()) / (24 * 60 * 60 * 1000));
             const freeSpaces = matchingRange.dailyFreeSpace[dayOffset] ?? 0;
-            return `Free spaces: ${freeSpaces}`;
+            if (freeSpaces === 0) return `Úplne obsadené`;
+            return `Voľné miesta: ${freeSpaces}`;
         }
 
-        return `No reservations`;
+        return `Žiadne rezervácie`;
     }
 
     /** Update the tooltip text based on the current date */

@@ -1,10 +1,15 @@
 import { Component, signal, inject, input, OnInit, computed } from '@angular/core';
+import { registerLocaleData } from '@angular/common';
+import localeSk from '@angular/common/locales/sk';
 import { DataService } from './data.service';
 import { Range } from './Models/Calendar';
 import { CalendarDayCellComponent } from './calendar-day-cell/calendar-day-cell.component';
 import { CalendarRangeService } from './calendar-range.service';
 
 import { NbCalendarModule, NbLayoutModule, NbCalendarSizeValues, NbCardModule } from '@nebular/theme';
+
+// Register Slovak locale
+registerLocaleData(localeSk);
 
 @Component({
     selector: 'rezervacie-calendar-root, [data-calendar-root]',
@@ -69,5 +74,22 @@ export class App implements OnInit {
     getMonthName(date: Date): string {
         const dateString = date.toLocaleString('sk-SK', { month: 'long' });
         return dateString.charAt(0).toUpperCase() + dateString.slice(1);
+    }
+
+    getLegendText(color: string): string {
+        switch (color) {
+            case 'red':
+                return "Úplne obsadené";
+            case 'yellow':
+                return "Vysoké obsadenie";
+            case 'blue':
+                return "Stredné obsadenie";
+            case "green":
+                return "Nízke obsadenie";
+            case "white":
+                return "Žiadne rezervácie";
+            default:
+                return '';
+        }
     }
 }
