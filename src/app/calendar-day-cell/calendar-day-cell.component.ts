@@ -87,6 +87,7 @@ export class CalendarDayCellComponent extends NbCalendarDayCellComponent<Date> {
         return this.rangeService.getRanges();
     }
 
+    /** Check if the current date is within any of the ranges */
     isInRange(): boolean {
         if (!this.date) return false;
         const cellDate = new Date(this.date);
@@ -101,6 +102,7 @@ export class CalendarDayCellComponent extends NbCalendarDayCellComponent<Date> {
         });
     }
 
+    /** Check if the current date is the start of any range */
     isRangeStart(): boolean {
         if (!this.date) return false;
         const cellDate = new Date(this.date);
@@ -113,6 +115,7 @@ export class CalendarDayCellComponent extends NbCalendarDayCellComponent<Date> {
         });
     }
 
+    /** Check if the current date is the end of any range */
     isRangeEnd(): boolean {
         if (!this.date) return false;
         const cellDate = new Date(this.date);
@@ -125,6 +128,7 @@ export class CalendarDayCellComponent extends NbCalendarDayCellComponent<Date> {
         });
     }
 
+    /** Get the tooltip text for the given date */
     getTooltipText(date: Date): string {
         if (!date) return '';
         const cellDate = new Date(date);
@@ -155,10 +159,12 @@ export class CalendarDayCellComponent extends NbCalendarDayCellComponent<Date> {
         return `No reservations`;
     }
 
+    /** Update the tooltip text based on the current date */
     private updateTooltipText(): void {
         this.tooltipText.set(this.getTooltipText(this.date));
     }
 
+    /** Calculate the booked percentage for the given date */
     getBookedPercentage(date: Date): number {
         if (!date) return 0;
         const cellDate = new Date(date);
