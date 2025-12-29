@@ -35,7 +35,7 @@
                     @for (i of calendarIndices(); track i) {
                     <div class="calendar-item">
                         <nb-layout-header>{{ getMonthName(getMonthForIndex(i)) }}</nb-layout-header>
-                        
+
                         <nb-calendar
                             [dayCellComponent]="customDayCellComponent"
                             [min]="today"
@@ -49,24 +49,26 @@
                     </div>
                     }
                 </div>
-                <div class="legend-container">
-                    <div class="legend-item">
-                        <div class="legend-color red"></div>
-                        <div class="legend-label">{{ getLegendText('red') }}</div>
+                @if (showLegend()) {
+                    <div class="legend-container">
+                        <div class="legend-item">
+                            <div class="legend-color red"></div>
+                            <div class="legend-label">{{ getLegendText('red') }}</div>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color yellow"></div>
+                            <div class="legend-label">{{ getLegendText('yellow') }}</div>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color blue"></div>
+                            <div class="legend-label">{{ getLegendText('blue') }}</div>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color green"></div>
+                            <div class="legend-label">{{ getLegendText('green') }}</div>
+                        </div>
                     </div>
-                    <div class="legend-item">
-                        <div class="legend-color yellow"></div>
-                        <div class="legend-label">{{ getLegendText('yellow') }}</div>
-                    </div>
-                    <div class="legend-item">
-                        <div class="legend-color blue"></div>
-                        <div class="legend-label">{{ getLegendText('blue') }}</div>
-                    </div>
-                    <div class="legend-item">
-                        <div class="legend-color green"></div>
-                        <div class="legend-label">{{ getLegendText('green') }}</div>
-                    </div>
-                </div>
+                }
             </nb-card-body>
         </nb-card>
     </nb-layout-column>

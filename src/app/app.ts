@@ -50,6 +50,12 @@ export class App implements OnInit {
     );
     protected readonly boundingMonthComputed = computed(() => this.boundingMonth());
 
+    /** Whether to show the legend (string input) */
+    protected readonly showLegendInput = input<string>('true');
+    protected readonly showLegend = computed(
+        () => this.showLegendInput() === 'true'
+    )
+
     ngOnInit() {
         this.totalSpaces.set(this.dataService.getTotalSpace(this.userName()));
         this.today.setHours(0, 0, 0, 0);
