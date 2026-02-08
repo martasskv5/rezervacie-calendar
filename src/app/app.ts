@@ -28,8 +28,8 @@ export class App implements OnInit {
     showNavigation = false;
 
     // Dynamic 
-    /** User name used for accessing reservations in database */
-    protected readonly userName = input<string>('demo');
+    /** Slug used for accessing reservations in database */
+    protected readonly slug = input<string>('demo');
 
     /** Size of the calendar */
     protected readonly size = input<NbCalendarSizeValues>('large');
@@ -57,7 +57,7 @@ export class App implements OnInit {
     )
 
     ngOnInit() {
-        this.totalSpaces.set(this.dataService.getTotalSpace(this.userName()));
+        this.totalSpaces.set(this.dataService.getTotalSpace(this.slug()));
         this.today.setHours(0, 0, 0, 0);
 
         // Load ranges data and share with day cell component via service
@@ -68,7 +68,7 @@ export class App implements OnInit {
 
     /** Get transformed rezervacie data for given user */
     protected rezervacieData(): Range[] {
-        return this.dataService.getTransformedRange(this.userName(), this.totalSpaces());
+        return this.dataService.getTransformedRange(this.slug(), this.totalSpaces());
     }
 
     /** Get the first day of the month for a given index relative to today */

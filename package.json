@@ -1,6 +1,6 @@
 {
   "name": "rezervacie-calendar",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",

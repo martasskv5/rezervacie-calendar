@@ -7,7 +7,7 @@ import { Range } from './Models/Calendar';
 })
 export class DataService {
     private rezervacie: RezervacieData[] = this.generateSampleData();
-    private userName: string = 'demo';
+    private slug: string = 'demo';
 
     private generateSampleData(): RezervacieData[] {
         const today = new Date();
@@ -74,23 +74,23 @@ export class DataService {
     }
 
     /** Set the current user name */
-    setUserName(userName: string) {
-        this.userName = userName;
+    setslug(slug: string) {
+        this.slug = slug;
     }
 
     /** Fetch rezervacie data for a given user */
-    getData(userName: string = this.userName): RezervacieData[] {
+    getData(slug: string = this.slug): RezervacieData[] {
         return this.rezervacie;
     }
 
     /** Fetch total available space for a single day for a given user */
-    getTotalSpace(userName: string = this.userName): number {
+    getTotalSpace(slug: string = this.slug): number {
         return 20; // Fixed total space
     }
 
     /** Get transformed rezervacie data as merged ranges with daily free space */
-    getTransformedRange(userName: string = this.userName, totalSpace: number = this.getTotalSpace(userName)): Range[] {
-        const data = this.getData(userName);
+    getTransformedRange(slug: string = this.slug, totalSpace: number = this.getTotalSpace(slug)): Range[] {
+        const data = this.getData(slug);
 
         if (data.length === 0) {
             return [];
