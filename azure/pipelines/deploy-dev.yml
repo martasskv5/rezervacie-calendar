@@ -1,0 +1,182 @@
+# Node.js with Angular
+# Build a Node.js project that uses Angular.
+# Add steps that analyze code, save build artifacts, deploy, and more:
+# https://docs.microsoft.com/azure/devops/pipelines/languages/javascript
+
+trigger:
+- develop
+
+pool:
+  name: ubuntu-server-24
+
+stages:
+  - stage: Build
+    displayName: "Build"
+    jobs:
+      - job: BuildJob
+        displayName: "Build Angular"
+        steps:
+          - task: NodeTool@0
+            inputs:
+              versionSource: 'spec'
+              versionSpec: '24.x'
+              checkLatest: true
+            displayName: 'Install Node.js'
+
+          - script: |
+              npm install --legacy-peer-deps
+              npm run build
+            displayName: 'npm install and build'
+
+          - task: PublishBuildArtifacts@1
+            inputs:
+              pathToPublish: './dist'
+              artifactName: 'build-artifacts'
+            displayName: 'Publish build artifacts'
+
+      - job: DeployJob
+        displayName: "Deploy Angular"
+        dependsOn: BuildJob
+        steps:
+          - checkout: self
+            fetchDepth: 0
+            displayName: 'Checkout repository'
+
+          - task: DownloadBuildArtifacts@0
+            inputs:
+              artifactName: 'build-artifacts'
+              downloadPath: '.'
+            displayName: 'Download build artifacts'
+
+          - script: |
+              version=$(jq -r '.version' package.json)
+              buildTimestamp=$(date '+%Y%m%d.%H%M%S')
+              buildMetadata="$version-build.$buildTimestamp"
+              
+              echo "##vso[task.setvariable variable=version]$version"
+              echo "##vso[task.setvariable variable=buildTimestamp]$buildTimestamp"
+              echo "##vso[task.setvariable variable=buildMetadata]$buildMetadata"
+            displayName: 'Initialize build variables'
+
+          - script: |
+              buildBase="./build-artifacts/rezervacie-calendar/browser"
+              targetBase="/www/rezervacie-calendar"
+              retentionCount=10
+
+              calendarJs=$(find "$buildBase" -type f -name "*.js" | head -n 1)
+              calendarCss=$(find "$buildBase" -type f -name "*.css" | head -n 1)
+
+              # Funkcia na výpočet SHA256 hashu
+              get_sha256_hash() {
+                  local file_path="$1"
+                  if [[ -f "$file_path" ]]; then
+                      sha256sum "$file_path" | awk '{ print $1 }'
+                  else
+                      echo ""
+                  fi
+              }
+
+              # Výpočet hashov
+              calendarJsHash=$(get_sha256_hash "$calendarJs")
+              calendarCssHash=$(get_sha256_hash "$calendarCss")
+              
+              echo "##vso[task.setvariable variable=buildBase]$buildBase"
+              echo "##vso[task.setvariable variable=targetBase]$targetBase"
+              echo "##vso[task.setvariable variable=versionPath]$versionPath"
+              echo "##vso[task.setvariable variable=symlinkPath]$symlinkPath"
+              echo "##vso[task.setvariable variable=calendarJs]$calendarJs"
+              echo "##vso[task.setvariable variable=calendarCss]$calendarCss"
+              echo "##vso[task.setvariable variable=calendarJsHash]$calendarJsHash"
+              echo "##vso[task.setvariable variable=calendarCssHash]$calendarCssHash"
+            displayName: 'Calculate file hashes'
+
+          - script: |
+              # Získanie git commit hash
+              gitCommit=$(git rev-parse --short HEAD 2>/dev/null || echo "unknown")
+              versionJsonPath="./dist/rezervacie-calendar/browser/version.json"
+              remoteVersionPathTimestamped="$(targetBase)/versions/$(buildMetadata)"
+
+              # Vytvorenie JSON pomocou jq
+              jq -n \
+                --arg ver "$(version)" \
+                --arg bld "$(buildMetadata)" \
+                --arg ts "$(buildTimestamp)" \
+                --arg git "$gitCommit" \
+                --arg path "$remoteVersionPathTimestamped" \
+                --arg jsHash "$(calendarJsHash)" \
+                --arg cssHash "$(calendarCssHash)" \
+                '{
+                  version: $ver,
+                  buildMetadata: $bld,
+                  timestamp: $ts,
+                  gitCommit: $git,
+                  buildPath: $path,
+                  assets: {
+                    calendarJsSha256: $jsHash,
+                    calendarCssSha256: $cssHash
+                  }
+                }' > "$versionJsonPath"
+
+              echo "Created version.json: $(cat "$versionJsonPath")"
+              echo "##vso[task.setvariable variable=versionJsonPath]$versionJsonPath"
+              echo "##vso[task.setvariable variable=gitCommit]$gitCommit"
+            displayName: 'Create version.json with metadata'
+
+          - script: |
+              # Kopírovanie build súborov do verzionovaného adresára
+              versionPath="$(targetBase)/versions/$(buildMetadata)"
+              mkdir -p "$versionPath"
+              mkdir -p "$(targetBase)/latest"
+              
+              newName="calendar.js"
+              if [[ -f "$(calendarJs)" ]]; then
+                  cp "$(calendarJs)" "$versionPath/$newName"
+                  cp "$(calendarJs)" "$(targetBase)/latest/$newName"
+                  echo "Copied $(calendarJs) to $versionPath/$newName"
+              else
+                  echo "Warning: JavaScript file not found at $(calendarJs)"
+                  ls -la "$(buildBase)" || echo "buildBase does not exist"
+              fi
+
+              newName="calendar-style.css"
+              if [[ -f "$(calendarCss)" ]]; then
+                  cp "$(calendarCss)" "$versionPath/$newName"
+                  cp "$(calendarCss)" "$(targetBase)/latest/$newName"
+                  echo "Copied $(calendarCss) to $versionPath/$newName"
+              else
+                  echo "Warning: CSS file not found at $(calendarCss)"
+              fi
+
+              # Kopírovanie version.json do verzionovaného adresára a latest
+              if [[ -f "$(versionJsonPath)" ]]; then
+                  cp "$(versionJsonPath)" "$versionPath/version.json"
+                  cp "$(versionJsonPath)" "$(targetBase)/latest/version.json"
+                  echo "Copied version.json"
+              fi
+            displayName: 'Copy build files to versioned directory'
+
+          - script: |
+              retentionCount=10
+              symlinkPath="$(targetBase)/symlinks"
+              
+              # Aktualizace symlinkov
+              mkdir -p "$symlinkPath"
+              cd "$symlinkPath"
+              rm -f stable current latest
+              ln -s "../versions/$(buildMetadata)" stable
+              ln -s "../versions/$(buildMetadata)" current
+              ln -s "../versions/$(buildMetadata)" latest
+              
+              echo "Symlinks created:"
+              ls -la "$symlinkPath"
+
+              # Odstranění starých verzí, ponechat pouze posledních $retentionCount verzí
+              cd "$(targetBase)/versions" 2>/dev/null || { echo "Versions directory does not exist yet"; exit 0; }
+              versionCount=$(ls -d */ 2>/dev/null | wc -l)
+              echo "Current versions: $versionCount"
+              
+              if [[ $versionCount -gt $retentionCount ]]; then
+                  ls -t -d */ | tail -n +$((retentionCount + 1)) | xargs -r rm -rf
+                  echo "Cleaned up old versions"
+              fi
+            displayName: 'Update symlinks and clean old versions'
