@@ -93,7 +93,7 @@ stages:
           - script: |
               # Získanie git commit hash
               gitCommit=$(git rev-parse --short HEAD 2>/dev/null || echo "unknown")
-              versionJsonPath="./dist/rezervacie-calendar/browser/version.json"
+              versionJsonPath="./build-artifacts/rezervacie-calendar/browser/version.json"
               remoteVersionPathTimestamped="$(targetBase)/versions/$(buildMetadata)"
 
               touch "$versionJsonPath" # Vytvorí prázdný version.json, pokud neexistuje
