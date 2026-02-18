@@ -59,6 +59,24 @@ stages:
             displayName: 'Initialize build variables'
 
           - script: |
+              echo "=== Artifact Download Structure ==="
+              echo "Current directory:"
+              pwd
+              echo ""
+              echo "Contents of current directory:"
+              ls -la
+              echo ""
+              echo "Contents of dist folder (if exists):"
+              ls -la dist/ 2>/dev/null || echo "dist/ does not exist"
+              echo ""
+              echo "Searching for all .js files:"
+              find . -type f -name "*.js" -not -path "*/node_modules/*" 2>/dev/null | head -20
+              echo ""
+              echo "Searching for all .css files:"
+              find . -type f -name "*.css" -not -path "*/node_modules/*" 2>/dev/null | head -20
+            displayName: 'Debug: Show artifact structure'
+
+          - script: |
               buildBase="./dist/rezervacie-calendar/browser"
               targetBase="/www/rezervacie-calendar"
               retentionCount=10
@@ -146,13 +164,43 @@ stages:
               mkdir -p "$artifactDir/css"
               mkdir -p "$artifactDir/metadata"
               
-              # Copy files for publishing
-              cp "$(calendarJs)" "$artifactDir/js/calendar.js" 2>/dev/null || echo "Warning: Could not copy JS file"
-              cp "$(calendarCss)" "$artifactDir/css/calendar-style.css" 2>/dev/null || echo "Warning: Could not copy CSS file"
-              cp "$(versionJsonPath)" "$artifactDir/metadata/version.json" 2>/dev/null || echo "Warning: Could not copy version.json"
+              echo "Source files:"
+              echo "JS: $(calendarJs)"
+              echo "CSS: $(calendarCss)"
+              echo "Version JSON: $(versionJsonPath)"
+              echo ""
               
+              # Copy JS file
+              if [[ -f "$(calendarJs)" ]]; then
+                  cp "$(calendarJs)" "$artifactDir/js/calendar.js"
+                  echo "✓ Copied JS: $(calendarJs) → $artifactDir/js/calendar.js"
+              else
+                  echo "✗ FAILED: JS file not found at $(calendarJs)"
+                  echo "  Searching for .js files in $(buildBase):"
+                  find "$(buildBase)" -type f -name "*.js" 2>/dev/null || echo "  No .js files found"
+              fi
+              
+              # Copy CSS file
+              if [[ -f "$(calendarCss)" ]]; then
+                  cp "$(calendarCss)" "$artifactDir/css/calendar-style.css"
+                  echo "✓ Copied CSS: $(calendarCss) → $artifactDir/css/calendar-style.css"
+              else
+                  echo "✗ FAILED: CSS file not found at $(calendarCss)"
+                  echo "  Searching for .css files in $(buildBase):"
+                  find "$(buildBase)" -type f -name "*.css" 2>/dev/null || echo "  No .css files found"
+              fi
+              
+              # Copy version.json
+              if [[ -f "$(versionJsonPath)" ]]; then
+                  cp "$(versionJsonPath)" "$artifactDir/metadata/version.json"
+                  echo "✓ Copied version.json: $(versionJsonPath) → $artifactDir/metadata/version.json"
+              else
+                  echo "✗ FAILED: version.json not found at $(versionJsonPath)"
+              fi
+              
+              echo ""
               echo "Artifacts ready for deployment:"
-              find "$artifactDir" -type f
+              find "$artifactDir" -type f -exec ls -lh {} \;
             displayName: 'Prepare deployment artifacts'
 
           - task: PublishBuildArtifacts@1
