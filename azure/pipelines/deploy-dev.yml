@@ -96,6 +96,8 @@ stages:
               versionJsonPath="./dist/rezervacie-calendar/browser/version.json"
               remoteVersionPathTimestamped="$(targetBase)/versions/$(buildMetadata)"
 
+              touch "$versionJsonPath" # Vytvorí prázdný version.json, pokud neexistuje
+
               # Vytvorenie JSON pomocou jq
               jq -n \
                 --arg ver "$(version)" \
