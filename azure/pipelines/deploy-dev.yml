@@ -59,25 +59,7 @@ stages:
             displayName: 'Initialize build variables'
 
           - script: |
-              echo "=== Artifact Download Structure ==="
-              echo "Current directory:"
-              pwd
-              echo ""
-              echo "Contents of current directory:"
-              ls -la
-              echo ""
-              echo "Contents of dist folder (if exists):"
-              ls -la dist/ 2>/dev/null || echo "dist/ does not exist"
-              echo ""
-              echo "Searching for all .js files:"
-              find . -type f -name "*.js" -not -path "*/node_modules/*" 2>/dev/null | head -20
-              echo ""
-              echo "Searching for all .css files:"
-              find . -type f -name "*.css" -not -path "*/node_modules/*" 2>/dev/null | head -20
-            displayName: 'Debug: Show artifact structure'
-
-          - script: |
-              buildBase="./dist/rezervacie-calendar/browser"
+              buildBase="./build-artifacts/rezervacie-calendar/browser"
               targetBase="/www/rezervacie-calendar"
               retentionCount=10
 
@@ -100,6 +82,8 @@ stages:
               
               echo "##vso[task.setvariable variable=buildBase]$buildBase"
               echo "##vso[task.setvariable variable=targetBase]$targetBase"
+              echo "##vso[task.setvariable variable=versionPath]$versionPath"
+              echo "##vso[task.setvariable variable=symlinkPath]$symlinkPath"
               echo "##vso[task.setvariable variable=calendarJs]$calendarJs"
               echo "##vso[task.setvariable variable=calendarCss]$calendarCss"
               echo "##vso[task.setvariable variable=calendarJsHash]$calendarJsHash"
@@ -139,72 +123,60 @@ stages:
             displayName: 'Create version.json with metadata'
 
           - script: |
-              # Verify files exist
-              echo "Checking build artifacts..."
-              echo "Calendar JS: $(calendarJs)"
-              echo "JS exists: $(test -f "$(calendarJs)" && echo 'YES' || echo 'NO')"
-              echo ""
-              echo "Calendar CSS: $(calendarCss)"
-              echo "CSS exists: $(test -f "$(calendarCss)" && echo 'YES' || echo 'NO')"
-              echo ""
-              echo "Version JSON: $(versionJsonPath)"
-              echo "Version JSON exists: $(test -f "$(versionJsonPath)" && echo 'YES' || echo 'NO')"
+              # Kopírovanie build súborov do verzionovaného adresára
+              versionPath="$(targetBase)/versions/$(buildMetadata)"
+              mkdir -p "$versionPath"
+              mkdir -p "$(targetBase)/latest"
               
-              if [[ -f "$(versionJsonPath)" ]]; then
-                  echo ""
-                  echo "Version JSON content:"
-                  cat "$(versionJsonPath)"
+              newName="calendar.js"
+              if [[ -f "$(calendarJs)" ]]; then
+                  cp "$(calendarJs)" "$versionPath/$newName"
+                  cp "$(calendarJs)" "$(targetBase)/latest/$newName"
+                  echo "Copied $(calendarJs) to $versionPath/$newName"
+              else
+                  echo "Warning: JavaScript file not found at $(calendarJs)"
+                  ls -la "$(buildBase)" || echo "buildBase does not exist"
               fi
-            displayName: 'Verify build artifacts'
+
+              newName="calendar-style.css"
+              if [[ -f "$(calendarCss)" ]]; then
+                  cp "$(calendarCss)" "$versionPath/$newName"
+                  cp "$(calendarCss)" "$(targetBase)/latest/$newName"
+                  echo "Copied $(calendarCss) to $versionPath/$newName"
+              else
+                  echo "Warning: CSS file not found at $(calendarCss)"
+              fi
+
+              # Kopírovanie version.json do verzionovaného adresára a latest
+              if [[ -f "$(versionJsonPath)" ]]; then
+                  cp "$(versionJsonPath)" "$versionPath/version.json"
+                  cp "$(versionJsonPath)" "$(targetBase)/latest/version.json"
+                  echo "Copied version.json"
+              fi
+            displayName: 'Copy build files to versioned directory'
 
           - script: |
-              # Create artifact directory structure
-              artifactDir="build-ready"
-              mkdir -p "$artifactDir/js"
-              mkdir -p "$artifactDir/css"
-              mkdir -p "$artifactDir/metadata"
+              retentionCount=10
+              symlinkPath="$(targetBase)/symlinks"
               
-              echo "Source files:"
-              echo "JS: $(calendarJs)"
-              echo "CSS: $(calendarCss)"
-              echo "Version JSON: $(versionJsonPath)"
-              echo ""
+              # Aktualizace symlinkov
+              mkdir -p "$symlinkPath"
+              cd "$symlinkPath"
+              rm -f stable current latest
+              ln -s "../versions/$(buildMetadata)" stable
+              ln -s "../versions/$(buildMetadata)" current
+              ln -s "../versions/$(buildMetadata)" latest
               
-              # Copy JS file
-              if [[ -f "$(calendarJs)" ]]; then
-                  cp "$(calendarJs)" "$artifactDir/js/calendar.js"
-                  echo "✓ Copied JS: $(calendarJs) → $artifactDir/js/calendar.js"
-              else
-                  echo "✗ FAILED: JS file not found at $(calendarJs)"
-                  echo "  Searching for .js files in $(buildBase):"
-                  find "$(buildBase)" -type f -name "*.js" 2>/dev/null || echo "  No .js files found"
-              fi
-              
-              # Copy CSS file
-              if [[ -f "$(calendarCss)" ]]; then
-                  cp "$(calendarCss)" "$artifactDir/css/calendar-style.css"
-                  echo "✓ Copied CSS: $(calendarCss) → $artifactDir/css/calendar-style.css"
-              else
-                  echo "✗ FAILED: CSS file not found at $(calendarCss)"
-                  echo "  Searching for .css files in $(buildBase):"
-                  find "$(buildBase)" -type f -name "*.css" 2>/dev/null || echo "  No .css files found"
-              fi
-              
-              # Copy version.json
-              if [[ -f "$(versionJsonPath)" ]]; then
-                  cp "$(versionJsonPath)" "$artifactDir/metadata/version.json"
-                  echo "✓ Copied version.json: $(versionJsonPath) → $artifactDir/metadata/version.json"
-              else
-                  echo "✗ FAILED: version.json not found at $(versionJsonPath)"
-              fi
-              
-              echo ""
-              echo "Artifacts ready for deployment:"
-              find "$artifactDir" -type f -exec ls -lh {} \;
-            displayName: 'Prepare deployment artifacts'
+              echo "Symlinks created:"
+              ls -la "$symlinkPath"
 
-          - task: PublishBuildArtifacts@1
-            inputs:
-              pathToPublish: './build-ready'
-              artifactName: 'deployment-ready'
-            displayName: 'Publish deployment artifacts'
+              # Odstranění starých verzí, ponechat pouze posledních $retentionCount verzí
+              cd "$(targetBase)/versions" 2>/dev/null || { echo "Versions directory does not exist yet"; exit 0; }
+              versionCount=$(ls -d */ 2>/dev/null | wc -l)
+              echo "Current versions: $versionCount"
+              
+              if [[ $versionCount -gt $retentionCount ]]; then
+                  ls -t -d */ | tail -n +$((retentionCount + 1)) | xargs -r rm -rf
+                  echo "Cleaned up old versions"
+              fi
+            displayName: 'Update symlinks and clean old versions'
