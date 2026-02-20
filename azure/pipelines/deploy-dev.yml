@@ -42,14 +42,17 @@ stages:
             displayName: 'Cache pnpm store'
 
           - script: |
-              pnpm install --frozen-lockfile
+              pnpm install
             condition: ne(variables.CACHE_RESTORED, 'true')
             displayName: 'pnpm install (only if cache miss)'
 
           - script: |
               pnpm run build:lib
+            displayName: 'Build library'
+
+          - script: |
               pnpm run build
-            displayName: 'pnpm install and build'
+            displayName: 'Build application'
 
           - task: PublishBuildArtifacts@1
             inputs:
