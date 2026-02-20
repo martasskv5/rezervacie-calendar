@@ -30,8 +30,8 @@ stages:
           - script: |
               npm install -g pnpm
               pnpm --version
+              echo "##vso[task.setvariable variable=PNPM_HOME]$(pnpm config get pnpmHome)"
             displayName: 'Install pnpm'
-
           - task: Cache@2
             inputs:
               key: 'pnpm | "$(Agent.OS)" | pnpm-lock.yaml'
