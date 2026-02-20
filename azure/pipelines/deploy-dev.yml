@@ -102,18 +102,11 @@ stages:
             inputs:
               versionSpec: '24.x'
 
-          # 1. Autentifikácia voči tvojmu Azure Feed
-          - task: npmAuthenticate@0
+          # Publikovanie pomocou npm task (lepšia integrácia s Azure Artifacts)
+          - task: Npm@1
             inputs:
-              workingFile: '.npmrc' # Súbor v koreni projektu (viď nižšie)
-
-          # 2. Publikovanie (cesta musí smerovať do priečinka skompilovanej knižnice)
-          - script: |
-              LIB_PATH=$(System.DefaultWorkingDirectory)/dist-files/build-artifacts/rezervacie-calendar-lib
-              
-              # SKOPÍRUJ .npmrc (s tokenom) priamo k balíku
-              cp .npmrc $LIB_PATH/.npmrc
-
-              cd $LIB_PATH
-              npm publish --registry https://pkgs.dev.azure.com/0z6sw/_packaging/0z6sw/npm/registry/
+              command: 'publish'
+              workingDir: '$(System.DefaultWorkingDirectory)/dist-files/build-artifacts/rezervacie-calendar-lib'
+              publishRegistry: 'useFeed'
+              publishFeed: '0z6sw'
             displayName: 'npm publish calendar-lib'
