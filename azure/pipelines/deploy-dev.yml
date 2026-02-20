@@ -110,18 +110,10 @@ stages:
 
           # Copy .npmrc to the working directory for authentication
           - script: |
-              cp .npmrc ./build-artifacts/rezervacie-calendar-lib/.npmrc
-            displayName: 'Copy .npmrc to package directory'
-
-          - task: npmAuthenticate@0
-            inputs:
-              workingFile: './build-artifacts/rezervacie-calendar-lib/.npmrc'
-            displayName: 'Authenticate npm'
-
-          - task: Npm@1
-            inputs:
-              command: 'publish'
-              workingDir: './build-artifacts/rezervacie-calendar-lib'
-              publishRegistry: 'useFeed'
-              publishFeed: '0z6sw'
-            displayName: 'Publish to Azure Artifacts'
+              npm install -g vsts-npm-auth --registry https://registry.npmjs.com --always-auth false
+              vsts-npm-auth -config .npmrc
+              npm install -g pnpm
+              pnpm install
+              cd build-artifacts/rezervacie-calendar-lib
+              npm publish --registry https://pkgs.dev.azure.com/0z6sw/_packaging/0z6sw/npm/registry/
+            displayName: 'Publish package to feed'
