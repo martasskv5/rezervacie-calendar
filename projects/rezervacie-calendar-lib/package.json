@@ -1,6 +1,6 @@
 {
   "name": "@0z6sw/rezervacie-calendar",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "peerDependencies": {
     "@angular/animations": "^21.0.0",
     "@angular/common": "^21.0.0",

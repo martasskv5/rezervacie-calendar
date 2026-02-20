@@ -2,6 +2,33 @@
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.0.0.
 
+## Usage
+
+Install the library in your Angular project using npm:
+
+```bash
+npm install @0z6sw/rezervacie-calendar
+```
+
+Then, include the library's styles in your global styles file (e.g., `styles.scss`):
+
+```scss
+@use '@0z6sw/rezervacie-calendar/styles' as *;
+```
+
+Then, import the `RezervacieCalendarModule` in your Angular module:
+
+```typescript
+import { RezervacieCalendarModule } from '@0z6sw/rezervacie-calendar';
+
+@NgModule({
+  imports: [
+    RezervacieCalendarModule
+  ]
+})
+export class AppModule { }
+```
+
 ## Code scaffolding
 
 Angular CLI includes powerful code scaffolding tools. To generate a new component, run:

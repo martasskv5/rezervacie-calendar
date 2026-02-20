@@ -2,7 +2,9 @@
 @use '@nebular/theme/styles/theming' as *;
 @use '@nebular/theme/styles/globals' as *;
 
-@use 'themes' as *;
+/* Import the calendar library's theme (local development) */
+// @use '../projects/rezervacie-calendar-lib/src/styles' as *;
+@use '@0z6sw/rezervacie-calendar/styles' as *;
 
 @include nb-install() {
 	@include nb-theme-global();

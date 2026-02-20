@@ -1,0 +1,104 @@
+# Node.js with Angular
+# Build a Node.js project that uses Angular.
+# Add steps that analyze code, save build artifacts, deploy, and more:
+# https://docs.microsoft.com/azure/devops/pipelines/languages/javascript
+
+trigger:
+- develop
+
+pool:
+  name: ubuntu-server-24
+
+variables:
+  # Cesta k priečinku s npm cache (mimo pracovného adresára pre lepšiu stabilitu)
+  npm_config_cache: $(Pipeline.Workspace)/.npm
+
+stages:
+  - stage: Build
+    displayName: "Build"
+    jobs:
+      - job: BuildJob
+        displayName: "Build Angular"
+        steps:
+          - task: NodeTool@0
+            inputs:
+              versionSource: 'spec'
+              versionSpec: '24.x'
+              checkLatest: true
+            displayName: 'Install Node.js'
+
+          - script: |
+              npm install -g pnpm
+              pnpm --version
+            displayName: 'Install pnpm'
+
+          - task: Cache@2
+            inputs:
+              key: 'pnpm | "$(Agent.OS)" | pnpm-lock.yaml'
+              restoreKeys: |
+                  pnpm | "$(Agent.OS)"
+              path: $(PNPM_HOME)/store
+              cacheHitVar: CACHE_RESTORED
+            displayName: 'Cache pnpm store'
+
+          - script: |
+              pnpm install --frozen-lockfile
+            condition: ne(variables.CACHE_RESTORED, 'true')
+            displayName: 'pnpm install (only if cache miss)'
+
+          - script: |
+              pnpm run build:lib
+              pnpm run build
+            displayName: 'pnpm install and build'
+
+          - task: PublishBuildArtifacts@1
+            inputs:
+              pathToPublish: './dist'
+              artifactName: 'build-artifacts'
+            displayName: 'Publish build artifacts'
+
+      - job: DeployJob
+        displayName: "Deploy Angular"
+        dependsOn: BuildJob
+        steps:
+          - checkout: self
+            fetchDepth: 0
+            displayName: 'Checkout repository'
+
+          - task: DownloadBuildArtifacts@0
+            inputs:
+              artifactName: 'build-artifacts'
+              downloadPath: '.'
+            displayName: 'Download build artifacts'
+
+          - script: |
+              # 1. Vymazať starý obsah (voliteľné, ale odporúčané)
+              rm -rf /www/rezervacie-calendar/*
+              
+              # 2. Skopírovať nový build (cesta k dist závisí od názvu projektu v angular.json)
+              # Zvyčajne je to dist/browser alebo len dist/<nazov-projektu>
+              cp -r ./build-artifacts/rezervacie-calendar/browser/main*.js /www/rezervacie-calendar/calendar.js
+              cp -r ./build-artifacts/rezervacie-calendar/browser/styles*.css /www/rezervacie-calendar/calendar.css
+            displayName: 'Deploy to Web Folder'
+
+      - job: PublishPackage
+        displayName: "Publish Package"
+        dependsOn: BuildJob
+        steps:
+          - checkout: self
+            fetchDepth: 0
+            displayName: 'Checkout repository'
+
+          - task: DownloadBuildArtifacts@0
+            inputs:
+              artifactName: 'build-artifacts'
+              downloadPath: '.'
+            displayName: 'Download build artifacts'
+
+          - task: Npm@1
+            inputs:
+              command: 'publish'
+              workingDir: './build-artifacts/rezervacie-calendar-lib/rezervacie-calendar-lib'
+              publishRegistry: 'useFeed'
+              publishFeed: '0z6sw'
+            displayName: 'Publish to Azure Artifacts'
