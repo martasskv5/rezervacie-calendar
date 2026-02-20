@@ -42,13 +42,17 @@ stages:
             displayName: 'Cache pnpm store'
 
           - script: |
-              pnpm install
+              pnpm install --filter "!@0z6sw/rezervacie-calendar"
             condition: ne(variables.CACHE_RESTORED, 'true')
-            displayName: 'pnpm install (only if cache miss)'
+            displayName: 'pnpm install (cache miss)'
 
           - script: |
               pnpm run build:lib
             displayName: 'Build library'
+
+          - script: |
+              pnpm install
+            displayName: 'pnpm install with library'
 
           - script: |
               pnpm run build
