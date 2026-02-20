@@ -25,7 +25,7 @@
   "private": true,
   "packageManager": "pnpm@10.30.1",
   "dependencies": {
-    "@0z6sw/rezervacie-calendar": "file:./dist/rezervacie-calendar-lib",
+    "@0z6sw/rezervacie-calendar": "workspace:*",
     "@angular/animations": "^21.0.5",
     "@angular/cdk": "^21.0.3",
     "@angular/common": "^21.0.0",

@@ -1,0 +1,3 @@
+packages:
+  - '.'                     # Hlavná Angular aplikácia
+  - 'projects/rezervacie-calendar-lib' # Cesta k ZDROJOVÉMU kódu knižnice

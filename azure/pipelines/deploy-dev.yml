@@ -42,7 +42,7 @@ stages:
             displayName: 'Cache pnpm store'
 
           - script: |
-              pnpm install --filter "!@0z6sw/rezervacie-calendar"
+              pnpm install --frozen-lockfile
             condition: ne(variables.CACHE_RESTORED, 'true')
             displayName: 'pnpm install (cache miss)'
 
