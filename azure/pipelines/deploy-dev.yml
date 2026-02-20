@@ -91,29 +91,24 @@ stages:
         displayName: "Publish Package"
         dependsOn: BuildJob
         steps:
-          - task: NodeTool@0
-            inputs:
-              versionSource: 'spec'
-              versionSpec: '24.x'
-              checkLatest: true
-            displayName: 'Install Node.js'
-
-          - checkout: self
-            fetchDepth: 0
-            displayName: 'Checkout repository'
+          - checkout: self # Potrebujeme package.json z rootu pre verziu/metadata
 
           - task: DownloadBuildArtifacts@0
             inputs:
               artifactName: 'build-artifacts'
-              downloadPath: '.'
-            displayName: 'Download build artifacts'
+              downloadPath: '$(System.DefaultWorkingDirectory)/dist-files'
 
-          # Copy .npmrc to the working directory for authentication
+          - task: NodeTool@0
+            inputs:
+              versionSpec: '24.x'
+
+          # 1. Autentifikácia voči tvojmu Azure Feed
+          - task: npmAuthenticate@0
+            inputs:
+              workingFile: '.npmrc' # Súbor v koreni projektu (viď nižšie)
+
+          # 2. Publikovanie (cesta musí smerovať do priečinka skompilovanej knižnice)
           - script: |
-              npm install -g vsts-npm-auth --registry https://registry.npmjs.com --always-auth false
-              vsts-npm-auth -config .npmrc
-              npm install -g pnpm
-              pnpm install
-              cd build-artifacts/rezervacie-calendar-lib
+              cd $(System.DefaultWorkingDirectory)/dist-files/build-artifacts/rezervacie-calendar-lib
               npm publish --registry https://pkgs.dev.azure.com/0z6sw/_packaging/0z6sw/npm/registry/
-            displayName: 'Publish package to feed'
+            displayName: 'npm publish calendar-lib'
