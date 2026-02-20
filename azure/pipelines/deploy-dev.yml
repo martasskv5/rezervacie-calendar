@@ -92,6 +92,13 @@ stages:
         displayName: "Publish Package"
         dependsOn: BuildJob
         steps:
+          - task: NodeTool@0
+            inputs:
+              versionSource: 'spec'
+              versionSpec: '24.x'
+              checkLatest: true
+            displayName: 'Install Node.js'
+
           - checkout: self
             fetchDepth: 0
             displayName: 'Checkout repository'
