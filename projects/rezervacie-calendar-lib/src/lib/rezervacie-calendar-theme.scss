@@ -4,66 +4,72 @@
 
 $nb-enable-css-custom-properties: true;
 
-$nb-themes: nb-register-theme(
-    (
-        calendar-cell-selected-background-color-green: color-success-500,
-        calendar-cell-selected-background-color-red: color-danger-500,
-        calendar-cell-selected-background-color-yellow: color-warning-500,
-        calendar-cell-selected-background-color-blue: color-primary-500,
-        calendar-cell-selected-hover-background-color-green: color-success-400,
-        calendar-cell-selected-hover-background-color-red: color-danger-400,
-        calendar-cell-selected-hover-background-color-yellow: color-warning-400,
-        calendar-cell-selected-hover-background-color-blue: color-primary-400,
-        calendar-cell-selected-hover-border-color-green: calendar-cell-selected-hover-background-color-green,
-        calendar-cell-selected-hover-border-color-red: calendar-cell-selected-hover-background-color-red,
-        calendar-cell-selected-hover-border-color-yellow: calendar-cell-selected-hover-background-color-yellow,
-        calendar-cell-selected-hover-border-color-blue: calendar-cell-selected-hover-background-color-blue,
+// Mixin to register the calendar theme variables
+// Must be used BEFORE @include nb-install()
+@mixin register-calendar-theme() {
+    $nb-themes: nb-register-theme(
+        (
+            calendar-cell-selected-background-color-green: color-success-500,
+            calendar-cell-selected-background-color-red: color-danger-500,
+            calendar-cell-selected-background-color-yellow: color-warning-500,
+            calendar-cell-selected-background-color-blue: color-primary-500,
+            calendar-cell-selected-hover-background-color-green: color-success-400,
+            calendar-cell-selected-hover-background-color-red: color-danger-400,
+            calendar-cell-selected-hover-background-color-yellow: color-warning-400,
+            calendar-cell-selected-hover-background-color-blue: color-primary-400,
+            calendar-cell-selected-hover-border-color-green: calendar-cell-selected-hover-background-color-green,
+            calendar-cell-selected-hover-border-color-red: calendar-cell-selected-hover-background-color-red,
+            calendar-cell-selected-hover-border-color-yellow: calendar-cell-selected-hover-background-color-yellow,
+            calendar-cell-selected-hover-border-color-blue: calendar-cell-selected-hover-background-color-blue,
 
-        header-padding: 0.5rem,
-        header-height: 2.5rem,
-    ),
-    rezervacie-light,
-    default
-);
-
-// Removed unused dark theme registration to reduce CSS output size
-
-nb-calendar-picker .range-cell.in-range.selected:not(.disabled):not(.empty).green,
-nb-calendar-picker .day-cell:not(.disabled):not(.empty).selected .cell-content.green {
-    background-color: nb-theme(calendar-cell-selected-background-color-green);
-    border-color: nb-theme(calendar-cell-selected-hover-border-color-green);
-
-    &:hover {
-        background-color: nb-theme(calendar-cell-selected-hover-background-color-green);
-    }
+            header-padding: 0.5rem,
+            header-height: 2.5rem,
+        ),
+        rezervacie-light,
+        default
+    );
 }
 
-nb-calendar-picker .range-cell.in-range.selected:not(.disabled):not(.empty).red,
-nb-calendar-picker .day-cell:not(.disabled):not(.empty).selected .cell-content.red {
-    background-color: nb-theme(calendar-cell-selected-background-color-red);
-    border-color: nb-theme(calendar-cell-selected-hover-border-color-red);
+// Mixin to include calendar styles
+// Must be used INSIDE @include nb-install()
+@mixin calendar-styles() {
+    nb-calendar-picker .range-cell.in-range.selected:not(.disabled):not(.empty).green,
+    nb-calendar-picker .day-cell:not(.disabled):not(.empty).selected .cell-content.green {
+        background-color: nb-theme(calendar-cell-selected-background-color-green);
+        border-color: nb-theme(calendar-cell-selected-hover-border-color-green);
 
-    &:hover {
-        background-color: nb-theme(calendar-cell-selected-hover-background-color-red);
+        &:hover {
+            background-color: nb-theme(calendar-cell-selected-hover-background-color-green);
+        }
     }
-}
 
-nb-calendar-picker .range-cell.in-range.selected:not(.disabled):not(.empty).yellow,
-nb-calendar-picker .day-cell:not(.disabled):not(.empty).selected .cell-content.yellow {
-    background-color: nb-theme(calendar-cell-selected-background-color-yellow);
-    border-color: nb-theme(calendar-cell-selected-hover-border-color-yellow);
+    nb-calendar-picker .range-cell.in-range.selected:not(.disabled):not(.empty).red,
+    nb-calendar-picker .day-cell:not(.disabled):not(.empty).selected .cell-content.red {
+        background-color: nb-theme(calendar-cell-selected-background-color-red);
+        border-color: nb-theme(calendar-cell-selected-hover-border-color-red);
 
-    &:hover {
-        background-color: nb-theme(calendar-cell-selected-hover-background-color-yellow);
+        &:hover {
+            background-color: nb-theme(calendar-cell-selected-hover-background-color-red);
+        }
     }
-}
 
-nb-calendar-picker .range-cell.in-range.selected:not(.disabled):not(.empty).blue,
-nb-calendar-picker .day-cell:not(.disabled):not(.empty).selected .cell-content.blue {
-    background-color: nb-theme(calendar-cell-selected-background-color-blue);
-    border-color: nb-theme(calendar-cell-selected-hover-border-color-blue);
+    nb-calendar-picker .range-cell.in-range.selected:not(.disabled):not(.empty).yellow,
+    nb-calendar-picker .day-cell:not(.disabled):not(.empty).selected .cell-content.yellow {
+        background-color: nb-theme(calendar-cell-selected-background-color-yellow);
+        border-color: nb-theme(calendar-cell-selected-hover-border-color-yellow);
 
-    &:hover {
-        background-color: nb-theme(calendar-cell-selected-hover-background-color-blue);
+        &:hover {
+            background-color: nb-theme(calendar-cell-selected-hover-background-color-yellow);
+        }
+    }
+
+    nb-calendar-picker .range-cell.in-range.selected:not(.disabled):not(.empty).blue,
+    nb-calendar-picker .day-cell:not(.disabled):not(.empty).selected .cell-content.blue {
+        background-color: nb-theme(calendar-cell-selected-background-color-blue);
+        border-color: nb-theme(calendar-cell-selected-hover-border-color-blue);
+
+        &:hover {
+            background-color: nb-theme(calendar-cell-selected-hover-background-color-blue);
+        }
     }
 }
