@@ -108,9 +108,14 @@ stages:
               downloadPath: '.'
             displayName: 'Download build artifacts'
 
+          # Copy .npmrc to the working directory for authentication
+          - script: |
+              cp .npmrc ./build-artifacts/rezervacie-calendar-lib/.npmrc
+            displayName: 'Copy .npmrc to package directory'
+
           - task: npmAuthenticate@0
             inputs:
-              workingFile: '.npmrc'
+              workingFile: './build-artifacts/rezervacie-calendar-lib/.npmrc'
             displayName: 'Authenticate npm'
 
           - task: Npm@1
@@ -118,5 +123,5 @@ stages:
               command: 'publish'
               workingDir: './build-artifacts/rezervacie-calendar-lib'
               publishRegistry: 'useFeed'
-              publishFeed: '0z6sw'
+              publishFeed: '0z6sw/0z6sw'
             displayName: 'Publish to Azure Artifacts'
