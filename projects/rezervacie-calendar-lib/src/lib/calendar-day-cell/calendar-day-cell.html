@@ -1,0 +1,11 @@
+<div
+	class="cell-content"
+	[class.red]="pct >= 100"
+	[class.yellow]="pct >= 70 && pct < 100"
+	[class.blue]="pct >= 50 && pct < 70"
+	[class.green]="pct > 0 && pct < 50"
+	[nbTooltip]="getTooltipText(date)"
+	[nbTooltipPlacement]="'top'"
+>
+	<div>{{ day }}</div>
+</div>

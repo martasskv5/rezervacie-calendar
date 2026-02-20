@@ -1,0 +1,14 @@
+{
+  "name": "@0z6sw/rezervacie-calendar",
+  "version": "0.4.2",
+  "peerDependencies": {
+    "@angular/animations": "^21.0.0",
+    "@angular/common": "^21.0.0",
+    "@angular/core": "^21.0.0",
+    "@nebular/theme": "^16.0.0"
+  },
+  "dependencies": {
+    "tslib": "^2.3.0"
+  },
+  "sideEffects": false
+}
