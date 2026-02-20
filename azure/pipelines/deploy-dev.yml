@@ -92,7 +92,6 @@ stages:
         dependsOn: BuildJob
         steps:
           - checkout: self # Potrebujeme package.json z rootu pre verziu/metadata
-          - fetchDepth: 0
 
           - task: DownloadBuildArtifacts@0
             inputs:
