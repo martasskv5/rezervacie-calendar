@@ -1,6 +1,16 @@
 {
   "name": "@0z6sw/rezervacie-calendar",
-  "version": "0.5.1",
+  "version": "0.5.2",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./fesm2022/0z6sw-rezervacie-calendar.mjs",
+      "require": "./fesm2022/0z6sw-rezervacie-calendar.mjs"
+    },
+    "./styles": {
+      "sass": "./src/styles.scss"
+    }
+  },
   "peerDependencies": {
     "@angular/animations": "^21.0.0",
     "@angular/common": "^21.0.0",
