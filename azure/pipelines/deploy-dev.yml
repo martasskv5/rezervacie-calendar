@@ -110,7 +110,7 @@ stages:
 
           - task: npmAuthenticate@0
             inputs:
-              workingFile: './build-artifacts/rezervacie-calendar-lib/.npmrc'
+              workingFile: '.npmrc'
             displayName: 'Authenticate npm'
 
           - task: Npm@1
