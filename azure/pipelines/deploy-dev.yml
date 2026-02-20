@@ -123,5 +123,5 @@ stages:
               command: 'publish'
               workingDir: './build-artifacts/rezervacie-calendar-lib'
               publishRegistry: 'useFeed'
-              publishFeed: '0z6sw/0z6sw'
+              publishFeed: '0z6sw'
             displayName: 'Publish to Azure Artifacts'
