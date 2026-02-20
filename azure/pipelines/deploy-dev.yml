@@ -109,6 +109,11 @@ stages:
 
           # 2. Publikovanie (cesta musí smerovať do priečinka skompilovanej knižnice)
           - script: |
-              cd $(System.DefaultWorkingDirectory)/dist-files/build-artifacts/rezervacie-calendar-lib
+              LIB_PATH=$(System.DefaultWorkingDirectory)/dist-files/build-artifacts/rezervacie-calendar-lib
+              
+              # SKOPÍRUJ .npmrc (s tokenom) priamo k balíku
+              cp .npmrc $LIB_PATH/.npmrc
+
+              cd $LIB_PATH
               npm publish --registry https://pkgs.dev.azure.com/0z6sw/_packaging/0z6sw/npm/registry/
             displayName: 'npm publish calendar-lib'
