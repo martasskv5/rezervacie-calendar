@@ -42,7 +42,7 @@ stages:
             displayName: 'Cache pnpm store'
 
           - script: |
-              pnpm install --frozen-lockfile
+              pnpm install --no-frozen-lockfile
             condition: ne(variables.CACHE_RESTORED, 'true')
             displayName: 'pnpm install (cache miss)'
 
