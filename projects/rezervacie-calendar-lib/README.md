@@ -12,19 +12,31 @@ npm install @0z6sw/rezervacie-calendar
 
 Then, include the library's styles in your global styles file (e.g., `styles.scss`):
 
+- If you are not using a custom theme, simply import the library's styles:
 ```scss
 @use '@0z6sw/rezervacie-calendar/styles' as calendar;
 
-// Register calendar theme variables BEFORE nb-install()
-@include calendar.register-calendar-theme();
-
 @include nb-install() {
 	@include nb-theme-global();
-
-	// Include calendar component styles INSIDE nb-install()
-	@include calendar.calendar-styles();
 }
 ```
+
+- If you are using a custom theme, make sure to include the calendar styles in your theme file:
+```scss
+@use '@0z6sw/rezervacie-calendar/styles' as calendar;
+
+$nb-themes: nb-register-theme(
+    map-merge(calendar.$calendar-theme-variables, (
+        color-primary-500: #1976d2,
+        color-success-500: #4caf50,
+        color-danger-500: #f44336,
+        color-warning-500: #ff9800,
+    )),
+    calendar-test,
+    dark
+);
+```
+For more details on theming, refer to the [CALENDAR_THEME_CUSTOMIZATION](CALENDAR_THEME_CUSTOMIZATION.md) documentation.
 
 Then, import the `RezervacieCalendarModule` in your Angular module:
 
