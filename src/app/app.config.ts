@@ -10,7 +10,7 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideNoopAnimations(),
     importProvidersFrom(
-      NbThemeModule.forRoot({ name: 'rezervacie-light' })
+      NbThemeModule.forRoot({ name: 'default' }) // ✅ Includes calendar variables
     )
   ]
 };
