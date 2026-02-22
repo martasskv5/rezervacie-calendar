@@ -31,25 +31,25 @@ export class RezervacieCalendarComponent implements OnInit {
 
   // Dynamic
   /** Slug used for accessing reservations in database */
-  protected readonly slug = input<string>('demo');
+  public readonly slug = input<string>('demo');
 
   /** Size of the calendar */
-  protected readonly size = input<NbCalendarSizeValues>('large');
+  public readonly size = input<NbCalendarSizeValues>('large');
 
   /** Number of calendars to display (string input) */
-  protected readonly numberOfCalendarsInput = input<string>('3');
+  public readonly numberOfCalendarsInput = input<string>('3');
   protected readonly numberOfCalendars = computed(() => Math.max(1, Number(this.numberOfCalendarsInput()) || 1));
   protected readonly calendarIndices = computed(() =>
     Array.from({ length: this.numberOfCalendars() }, (_, i) => i)
   );
 
   /** Whether to show the bounding month dates (string input) */
-  protected readonly boundingMonthInput = input<string>('false');
+  public readonly boundingMonthInput = input<string>('false');
   protected readonly boundingMonth = computed(() => this.boundingMonthInput() === 'true');
   protected readonly boundingMonthComputed = computed(() => this.boundingMonth());
 
   /** Whether to show the legend (string input) */
-  protected readonly showLegendInput = input<string>('true');
+  public readonly showLegendInput = input<string>('true');
   protected readonly showLegend = computed(() => this.showLegendInput() === 'true');
 
   ngOnInit() {

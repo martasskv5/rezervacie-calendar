@@ -1,6 +1,6 @@
 {
   "name": "@0z6sw/rezervacie-calendar",
-  "version": "0.5.5",
+  "version": "0.5.6",
   "exports": {
     ".": {
       "types": "./index.d.ts",
