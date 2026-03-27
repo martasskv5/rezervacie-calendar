@@ -1,8 +1,12 @@
 export interface RezervacieData {
-	/** Start date of the reservation */
-	start: Date;
-	/** End date of the reservation */
-	end: Date;
-	/** Number of space used by this reservation */
-	spaces: number;
+	/** Reservation identifier */
+	id?: string;
+	/** Start date of the reservation from API */
+	startDate: string;
+	/** End date of the reservation from API */
+	endDate: string;
+	/** Number of used spaces from API */
+	spacesUsed: number;
+	/** Backward-compatible field used by older demo data */
+	spaces?: number;
 }
