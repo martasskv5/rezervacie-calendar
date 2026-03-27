@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, OnInit, signal } from '@angular/core';
 import { registerLocaleData } from '@angular/common';
 import localeSk from '@angular/common/locales/sk';
 import { NbCalendarModule, NbCalendarSizeValues, NbCardModule, NbDateService, NbLayoutModule } from '@nebular/theme';
@@ -52,22 +52,34 @@ export class RezervacieCalendarComponent implements OnInit {
     public readonly showLegendInput = input<string>('true');
     protected readonly showLegend = computed(() => this.showLegendInput() === 'true');
 
-    ngOnInit() {
-        this.totalSpaces.set(this.dataService.getTotalSpace(this.slug()));
-        this.today.setHours(0, 0, 0, 0);
+    constructor() {
+        effect(() => {
+            const reservations = this.dataService.getData();
+            const totalSpace = this.dataService.totalSpace();
 
-        this.dataService.LoadData(this.slug()).subscribe((data) => {
-            console.log('Data loaded in component:', data);
-            // Load ranges data and share with day cell component via service
+            if (reservations.length === 0 || totalSpace <= 0) {
+                return;
+            }
+
             const ranges = this.rezervacieData();
             this.ranges.set(ranges);
             this.rangeService.setRanges(ranges);
         });
     }
 
+    ngOnInit() {
+        this.today.setHours(0, 0, 0, 0);
+
+        this.dataService.LoadData(this.slug()).subscribe((data) => {
+            console.log('Data loaded in component:', data);
+        });
+
+        this.dataService.getTotalSpace();
+    }
+
     /** Get transformed rezervacie data for given user */
     protected rezervacieData(): Range[] {
-        return this.dataService.getTransformedRange(this.slug(), this.totalSpaces());
+        return this.dataService.getTransformedRange();
     }
 
     /** Get the first day of the month for a given index relative to today */

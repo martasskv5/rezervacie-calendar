@@ -12,6 +12,8 @@ export class DataService {
     private slug: WritableSignal<string> = signal('demo');
     private http = inject(HttpClient);
 
+    totalSpace: WritableSignal<number> = signal(0); // Default total space, can be overridden by API data
+
     private toUsedSpaces(reservation: RezervacieData): number {
         const primary = Number(reservation.spacesUsed);
         if (Number.isFinite(primary)) {
@@ -110,6 +112,7 @@ export class DataService {
     }
 
     LoadData(slug: string): Observable<RezervacieData[]> {
+        this.slug.set(slug);
         const apiUrl = `/api/Reservations/${slug}`;
         let data$: Observable<RezervacieData[]> = this.http.get<RezervacieData[]>(apiUrl).pipe(
             catchError((error) => {
@@ -126,24 +129,31 @@ export class DataService {
         return data$;
     }
 
-    /** Set the current user name */
-    setSlug(slug: string): void {
-        this.slug.set(slug);
-    }
-
     /** Fetch rezervacie data for a given user */
-    getData(slug: string = this.slug()): RezervacieData[] {
+    getData(): RezervacieData[] {
         return this.rezervacie();
     }
 
     /** Fetch total available space for a single day for a given user */
-    getTotalSpace(slug: string = this.slug()): number {
-        return 20; // Fixed total space
+    getTotalSpace() {
+        const apiUrl = `/api/Data/${this.slug()}/properties`;
+        let data$: Observable<any> = this.http.get<any>(apiUrl).pipe(
+            catchError((error) => {
+                console.error('Error fetching total space from API:', error);
+                return of({ totalSpace: 0 });
+            })
+        );
+        data$.subscribe((data) => {
+            console.log('Fetched total space:', data);
+            if (data && typeof data.maxGuests === 'number') {
+                this.totalSpace.set(data.maxGuests);
+            }
+        });
     }
 
     /** Get transformed rezervacie data as merged ranges with daily free space */
-    getTransformedRange(slug: string = this.slug(), totalSpace: number = this.getTotalSpace(slug)): Range[] {
-        const data = this.getData(slug);
+    getTransformedRange(): Range[] {
+        const data = this.getData();
 
         const parsedReservations = data
             .map((reservation) => {
@@ -189,7 +199,7 @@ export class DataService {
                     currentRange.start,
                     currentRange.end,
                     parsedReservations,
-                    totalSpace
+                    this.totalSpace()
                 );
                 merged.push(currentRange);
                 currentRange = {
@@ -204,7 +214,7 @@ export class DataService {
             currentRange.start,
             currentRange.end,
             parsedReservations,
-            totalSpace
+            this.totalSpace()
         );
         merged.push(currentRange);
 

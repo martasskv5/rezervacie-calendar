@@ -47,6 +47,19 @@ export class CalendarDayCellComponent extends NbCalendarDayCellComponent<Date> {
     return this.rangeService.getRanges();
   }
 
+  private isDateInsideAnyRange(date: Date): boolean {
+    const checkDate = new Date(date);
+    checkDate.setHours(0, 0, 0, 0);
+
+    return this.ranges.some((range) => {
+      const start = new Date(range.start);
+      const end = new Date(range.end);
+      start.setHours(0, 0, 0, 0);
+      end.setHours(0, 0, 0, 0);
+      return checkDate >= start && checkDate <= end;
+    });
+  }
+
   /** Check if the current date is within any of the ranges */
   isInRange(): boolean {
     if (!this.date) return false;
@@ -68,11 +81,17 @@ export class CalendarDayCellComponent extends NbCalendarDayCellComponent<Date> {
     const cellDate = new Date(this.date);
     cellDate.setHours(0, 0, 0, 0);
 
-    return this.ranges.some((range) => {
+    const previousDay = new Date(cellDate);
+    previousDay.setDate(previousDay.getDate() - 1);
+
+    const isStart = this.ranges.some((range) => {
       const start = new Date(range.start);
       start.setHours(0, 0, 0, 0);
       return cellDate.getTime() === start.getTime();
     });
+
+    // Do not mark start on internal boundaries where the previous day is also booked.
+    return isStart && !this.isDateInsideAnyRange(previousDay);
   }
 
   /** Check if the current date is the end of any range */
@@ -81,11 +100,17 @@ export class CalendarDayCellComponent extends NbCalendarDayCellComponent<Date> {
     const cellDate = new Date(this.date);
     cellDate.setHours(0, 0, 0, 0);
 
-    return this.ranges.some((range) => {
+    const nextDay = new Date(cellDate);
+    nextDay.setDate(nextDay.getDate() + 1);
+
+    const isEnd = this.ranges.some((range) => {
       const end = new Date(range.end);
       end.setHours(0, 0, 0, 0);
       return cellDate.getTime() === end.getTime();
     });
+
+    // Do not mark end on internal boundaries where the next day is also booked.
+    return isEnd && !this.isDateInsideAnyRange(nextDay);
   }
 
   /** Get the tooltip text for the given date */
@@ -153,7 +178,7 @@ export class CalendarDayCellComponent extends NbCalendarDayCellComponent<Date> {
         (cellDate.getTime() - firstDayOfMonth.getTime()) / (24 * 60 * 60 * 1000)
       );
       const freeSpaces = matchingRange.dailyFreeSpace[dayOffset] ?? 0;
-      const totalSpaces = this.dataService.getTotalSpace();
+      const totalSpaces = this.dataService.totalSpace();
       const bookedSpaces = totalSpaces - freeSpaces;
       return (bookedSpaces / totalSpaces) * 100;
     }
