@@ -111,6 +111,7 @@ stages:
 
           - script: |
               set -euo pipefail
+              cp .npmrc dist/rezervacie-calendar-lib/.npmrc
               cd dist/rezervacie-calendar-lib
 
               PACKAGE_NAME=$(node -p "require('./package.json').name")
