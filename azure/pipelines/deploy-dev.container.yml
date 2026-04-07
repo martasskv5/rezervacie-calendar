@@ -126,5 +126,5 @@ stages:
                 exit 0
               fi
 
-              npm publish
+              npm publish --tag dev
             displayName: npm publish calendar-lib
