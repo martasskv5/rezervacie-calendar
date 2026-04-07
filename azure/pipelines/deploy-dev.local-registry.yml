@@ -1,0 +1,106 @@
+trigger:
+  - develop
+
+pool:
+  name: ubuntu-server-24
+
+variables:
+  registryHost: localhost:5001
+  imageRepository: rezervacie-calendar
+  imageTag: $(Build.BuildId)
+  portainerWebhookUrl: ''
+  npm_config_cache: $(Pipeline.Workspace)/.npm
+
+stages:
+  - stage: BuildPushAndDeploy
+    displayName: Build, push and deploy calendar image
+    jobs:
+      - job: BuildPushDeploy
+        displayName: Build calendar, push image, deploy service
+        steps:
+          - task: NodeTool@0
+            inputs:
+              versionSource: spec
+              versionSpec: 24.x
+              checkLatest: true
+            displayName: Install Node.js
+
+          - script: |
+              corepack enable
+              corepack prepare pnpm@10.30.1 --activate
+              pnpm --version
+              echo "##vso[task.setvariable variable=PNPM_STORE_PATH]$(pnpm store path --silent)"
+            displayName: Install pnpm (Corepack)
+
+          - task: Cache@2
+            inputs:
+              key: 'pnpm | "$(Agent.OS)" | pnpm-lock.yaml'
+              restoreKeys: |
+                pnpm | "$(Agent.OS)"
+              path: $(PNPM_STORE_PATH)
+            displayName: Cache pnpm store
+
+          - task: npmAuthenticate@0
+            inputs:
+              workingFile: .npmrc
+            displayName: Authenticate with Azure Artifacts
+
+          - script: |
+              pnpm install --no-frozen-lockfile
+              pnpm run build:lib
+              pnpm install --no-frozen-lockfile
+              pnpm run build
+            displayName: Build calendar app and library
+
+          - script: |
+              set -euo pipefail
+              docker build -f Dockerfile -t $(registryHost)/$(imageRepository):$(imageTag) -t $(registryHost)/$(imageRepository):dev-latest .
+              docker push $(registryHost)/$(imageRepository):$(imageTag)
+              docker push $(registryHost)/$(imageRepository):dev-latest
+            displayName: Build and push calendar image to local registry
+
+          - script: |
+              set -euo pipefail
+              if [ -z "$(portainerWebhookUrl)" ]; then
+                echo "Portainer webhook is not set. Skipping automatic redeploy."
+                exit 0
+              fi
+              curl -fsS -X POST "$(portainerWebhookUrl)"
+              echo "Portainer redeploy triggered."
+            displayName: Trigger Portainer webhook
+
+  - stage: PublishPackage
+    displayName: Publish calendar library package
+    dependsOn: BuildPushAndDeploy
+    condition: succeeded()
+    jobs:
+      - job: PublishNpmPackage
+        displayName: Publish rezervacie-calendar-lib
+        steps:
+          - task: NodeTool@0
+            inputs:
+              versionSpec: 24.x
+
+          - script: |
+              corepack enable
+              corepack prepare pnpm@10.30.1 --activate
+              pnpm --version
+            displayName: Install pnpm (Corepack)
+
+          - task: npmAuthenticate@0
+            inputs:
+              workingFile: .npmrc
+            displayName: Authenticate with Azure Artifacts
+
+          - script: |
+              pnpm install --no-frozen-lockfile
+              pnpm run build:lib
+            displayName: Build library package
+
+          - task: Npm@1
+            inputs:
+              command: publish
+              workingDir: dist/rezervacie-calendar-lib
+              publishRegistry: useFeed
+              publishFeed: 0z6sw
+            displayName: npm publish calendar-lib
