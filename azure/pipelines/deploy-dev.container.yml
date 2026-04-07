@@ -109,10 +109,22 @@ stages:
               pnpm run build:lib
             displayName: Build library package
 
-          - task: Npm@1
-            inputs:
-              command: publish
-              workingDir: dist/rezervacie-calendar-lib
-              publishRegistry: useFeed
-              publishFeed: $(calendarFeedId)
+          - script: |
+              set -euo pipefail
+              cd dist/rezervacie-calendar-lib
+
+              PACKAGE_NAME=$(node -p "require('./package.json').name")
+              BASE_VERSION=$(node -p "require('./package.json').version")
+              PUBLISH_VERSION="${BASE_VERSION}-dev.$(Build.BuildId).$(System.JobAttempt)"
+
+              node -e "const fs=require('fs'); const p='./package.json'; const j=JSON.parse(fs.readFileSync(p,'utf8')); j.version=process.argv[1]; fs.writeFileSync(p, JSON.stringify(j, null, 2) + '\n');" "$PUBLISH_VERSION"
+
+              echo "Publishing ${PACKAGE_NAME}@${PUBLISH_VERSION}"
+
+              if npm view "${PACKAGE_NAME}@${PUBLISH_VERSION}" version >/dev/null 2>&1; then
+                echo "Version already exists in feed. Skipping publish."
+                exit 0
+              fi
+
+              npm publish
             displayName: npm publish calendar-lib
