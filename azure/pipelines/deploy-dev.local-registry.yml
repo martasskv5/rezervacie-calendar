@@ -55,7 +55,7 @@ stages:
           - script: |
               set -euo pipefail
 
-              IMAGE_TAG="$(node -p \"require('./package.json').version\")"
+              IMAGE_TAG="$(node -p 'require("./package.json").version')"
               if [ -z "$IMAGE_TAG" ]; then
                 echo "##vso[task.logissue type=error]Could not read version from package.json."
                 exit 1
