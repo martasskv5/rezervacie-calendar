@@ -11,6 +11,11 @@
     "skipLibCheck": true,
     "isolatedModules": true,
     "experimentalDecorators": true,
+    "paths": {
+      "@0z6sw/rezervacie-calendar": [
+        "./dist/rezervacie-calendar-lib"
+      ]
+    },
     "importHelpers": true,
     "target": "ES2022",
     "module": "preserve"
@@ -28,6 +33,12 @@
     },
     {
       "path": "./tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/rezervacie-calendar-lib/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/rezervacie-calendar-lib/tsconfig.spec.json"
     }
   ]
 }

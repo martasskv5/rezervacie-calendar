@@ -62,6 +62,9 @@
         },
         "serve": {
           "builder": "@angular/build:dev-server",
+          "options": {
+            "proxyConfig": "proxy.conf.json"
+          },
           "configurations": {
             "production": {
               "buildTarget": "rezervacie-calendar:build:production"
@@ -74,6 +77,32 @@
         },
         "test": {
           "builder": "@angular/build:unit-test"
+        }
+      }
+    },
+    "rezervacie-calendar-lib": {
+      "projectType": "library",
+      "root": "projects/rezervacie-calendar-lib",
+      "sourceRoot": "projects/rezervacie-calendar-lib/src",
+      "prefix": "lib",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/rezervacie-calendar-lib/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/rezervacie-calendar-lib/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/rezervacie-calendar-lib/tsconfig.spec.json"
+          }
         }
       }
     }

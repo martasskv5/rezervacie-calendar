@@ -1,0 +1,24 @@
+{
+  "name": "@0z6sw/rezervacie-calendar",
+  "version": "1.0.0",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./fesm2022/0z6sw-rezervacie-calendar.mjs",
+      "require": "./fesm2022/0z6sw-rezervacie-calendar.mjs"
+    },
+    "./styles": {
+      "sass": "./src/styles.scss"
+    }
+  },
+  "peerDependencies": {
+    "@angular/animations": "^21.0.0",
+    "@angular/common": "^21.0.0",
+    "@angular/core": "^21.0.0",
+    "@nebular/theme": "^16.0.0"
+  },
+  "dependencies": {
+    "tslib": "^2.3.0"
+  },
+  "sideEffects": false
+}

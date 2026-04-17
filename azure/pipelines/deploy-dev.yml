@@ -28,27 +28,36 @@ stages:
             displayName: 'Install Node.js'
 
           - script: |
-              npm install -g pnpm
+              corepack enable
+              corepack prepare pnpm@10.30.1 --activate
               pnpm --version
-            displayName: 'Install pnpm'
-
+              echo "##vso[task.setvariable variable=PNPM_STORE_PATH]$(pnpm store path --silent)"
+            displayName: 'Install pnpm (Corepack)'
           - task: Cache@2
             inputs:
               key: 'pnpm | "$(Agent.OS)" | pnpm-lock.yaml'
               restoreKeys: |
                   pnpm | "$(Agent.OS)"
-              path: $(PNPM_HOME)/store
+              path: $(PNPM_STORE_PATH)
               cacheHitVar: CACHE_RESTORED
             displayName: 'Cache pnpm store'
 
+          - task: npmAuthenticate@0
+            inputs:
+              workingFile: '.npmrc'
+            displayName: 'Authenticate with Azure Artifacts'
+
           - script: |
-              pnpm install
-            condition: ne(variables.CACHE_RESTORED, 'true')
-            displayName: 'pnpm install (only if cache miss)'
+              pnpm install --no-frozen-lockfile
+            displayName: 'pnpm install'
 
           - script: |
               pnpm run build:lib
             displayName: 'Build library'
+
+          - script: |
+              pnpm install
+            displayName: 'pnpm install with library'
 
           - script: |
               pnpm run build
@@ -88,20 +97,22 @@ stages:
         displayName: "Publish Package"
         dependsOn: BuildJob
         steps:
-          - checkout: self
-            fetchDepth: 0
-            displayName: 'Checkout repository'
+          - checkout: self # Potrebujeme package.json z rootu pre verziu/metadata
 
           - task: DownloadBuildArtifacts@0
             inputs:
               artifactName: 'build-artifacts'
-              downloadPath: '.'
-            displayName: 'Download build artifacts'
+              downloadPath: '$(System.DefaultWorkingDirectory)/dist-files'
 
+          - task: NodeTool@0
+            inputs:
+              versionSpec: '24.x'
+
+          # Publikovanie pomocou npm task (lepšia integrácia s Azure Artifacts)
           - task: Npm@1
             inputs:
               command: 'publish'
-              workingDir: './build-artifacts/rezervacie-calendar-lib/rezervacie-calendar-lib'
+              workingDir: '$(System.DefaultWorkingDirectory)/dist-files/build-artifacts/rezervacie-calendar-lib'
               publishRegistry: 'useFeed'
               publishFeed: '0z6sw'
-            displayName: 'Publish to Azure Artifacts'
+            displayName: 'npm publish calendar-lib'
