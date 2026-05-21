@@ -5,10 +5,10 @@ pool:
   name: production
 
 variables:
-  registryHost: 172.19.0.2:5000
+  registryHost: 10.88.1.42:5000
   imageRepository: rezervacie-calendar
   imageRetentionCount: 5
-  portainerWebhookUrl: ''
+  portainerWebhookUrl: 'https://portainer.martas.internal/api/stacks/webhooks/f1704093-6df1-489c-affe-c007ed5ff9d7'
   npm_config_cache: $(Pipeline.Workspace)/.npm
 
 stages:
